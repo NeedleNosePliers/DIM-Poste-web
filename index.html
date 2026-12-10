@@ -56,6 +56,7 @@
   .v-na{background:#eef1f5;border-color:var(--line);color:var(--muted)}
   .note{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
   .err{color:var(--bad);font-size:13px;margin-top:6px}
+  .ref a{color:var(--accent);word-break:break-word}
   .ref h3{font-size:14px;margin:14px 0 4px;color:var(--ink)}
   .ref p,.ref li{font-size:13.5px;line-height:1.5}
   code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
@@ -148,20 +149,20 @@
     <h3>1. Débit à partir des puissances</h3>
     <p><code>Q (Nm³/h) = ΣP (kW) / PCS (kWh/m³(n))</code><br>
     <code>Q réel au compteur (m³/h) = ΣP / (PCS × P aval absolue)</code>, avec <code>P absolue = P relative + 1,013 bar</code>.<br>
-    Source : méthode du rapport BTS E7 « PDL Saint-Mandrier » (PCS retenu 10,7 kWh/m³(n) pour le gaz H). EDIPOST 2 V9.10 utilise une version simplifiée : <code>Nm³/h = kW / 10</code> (onglet « Outil de définition », cellule E22).</p>
+    Source : méthode du rapport BTS E7 « PDL Saint-Mandrier » (PCS retenu 10,7 kWh/m³(n) pour le gaz H ; document personnel, pas de lien). EDIPOST 2 V9.10 utilise une version simplifiée : <code>Nm³/h = kW / 10</code> (onglet « Outil de définition », cellule E22 ; outil interne GRDF, pas de lien).</p>
 
     <h3>2. Calibres de compteurs (Qmax normalisés)</h3>
-    <p>G16 à G1000 : OIML R 32 (tableau désignation G / Qmax). G1,6 à G10 : série des Qmax de l'OIML R 31 (compteurs à parois déformables) ; correspondances G4 = 6 m³/h (certificat LNE Gallus 2000) et G10 = 16 m³/h (fiche Fiorentini MM).<br>
+    <p>G16 à G1000 : <a href="https://www.oiml.org/en/files/pdf_r/r032-e89.pdf" target="_blank" rel="noopener">OIML R 32 (1989)</a>, tableau désignation G / Qmax. G1,6 à G10 : série des Qmax de l'<a href="https://www.oiml.org/en/files/pdf_r/r031-e95.pdf" target="_blank" rel="noopener">OIML R 31 (1995)</a> (compteurs à parois déformables) ; correspondances G1,6 = 2,5 m³/h et G2,5 = 4 m³/h (<a href="https://www.lne.fr/sites/default/files/metrologie_legale/certificats_2005/0790.pdf" target="_blank" rel="noopener">certificat LNE Gallus 2002</a>), G4 = 6 m³/h (<a href="https://www.lne.fr/sites/default/files/metrologie_legale/certificats_2005/0789.pdf" target="_blank" rel="noopener">certificat LNE Gallus 2000</a>), G10 = 16 m³/h (<a href="https://fiorentini.com/wp-content/uploads/2024/08/mm_flyer_FRE_revD.pdf" target="_blank" rel="noopener">flyer Fiorentini MM rev D</a>) ; G6 = 10 m³/h déduit de la série R 31.<br>
     Règle appliquée : le calibre retenu est le plus petit dont le Qmax est ≥ au débit réel au compteur. Le Qmin dépend de la dynamique propre à chaque modèle (de 1:20 à 1:200 selon les fiches) : il n'est pas calculé ici.</p>
 
     <h3>3. Formules de régulateurs</h3>
     <ul>
-      <li><b>Dresser K</b> (manuel Direxi 4000, p. 11) : critique (Pe/Pa ≥ 2) <code>Q = K × Pe/2</code> ; non critique <code>Q = K × √(Pa × (Pe − Pa))</code> ; Q en Nm³/h pour d = 0,6 ; correction <code>C1 = √(0,6/d × 273/T)</code>. Le manuel imprime « Pe/Pa &gt; 2 » pour les deux régimes (coquille) ; les deux formules se raccordent à Pe = 2 Pa.</li>
-      <li><b>Dresser KG</b> (brochures Reduxi / RB / RR) : semi-critique (Pu − Pd ≤ 0,5 Pu) <code>Q = KG × √(Pd × (Pu − Pd))</code> ; critique <code>Q = KG × Pu/2</code> ; Q en m³/h à 15 °C, converti en Nm³/h (× 273,15/288,15) ; correction √(0,6/d).</li>
-      <li><b>Pietro Fiorentini</b> (EN 334, par exemple Reval 182 p. 31) : sous-critique (Pu &lt; 2 Pd) <code>Q = 0,526 × Cg × Pu × sin(K1 × √((Pu − Pd)/Pu))</code>, sinus en degrés ; critique <code>Q = 0,526 × Cg × Pu</code> ; Q en Stm³/h converti en Nm³/h (× 0,94795) ; correction <code>Fc = √(175,8 / (d × (273,16 + T)))</code> (référence d 0,61, 15 °C).</li>
-      <li><b>Emerson Cg / C1</b> (fiche Tartarini BM6X) : <code>Q = 0,525 × Cg × P1 × sin(3417/C1 × √((P1 − P2)/P1))</code>, sinus en degrés plafonné à 90° (régime critique) ; Q en Stm³/h ; correction √(0,6/d).</li>
+      <li><b>Dresser K</b> (manuel Direxi 4000, réf. 3400992807 AG, p. 11 ; document fourni, pas de lien public trouvé) : critique (Pe/Pa ≥ 2) <code>Q = K × Pe/2</code> ; non critique <code>Q = K × √(Pa × (Pe − Pa))</code> ; Q en Nm³/h pour d = 0,6 ; correction <code>C1 = √(0,6/d × 273/T)</code>. Le manuel imprime « Pe/Pa &gt; 2 » pour les deux régimes (coquille) ; les deux formules se raccordent à Pe = 2 Pa.</li>
+      <li><b>Dresser KG</b> (brochures Reduxi / RB / RR, par exemple <a href="https://dresserutility.com/wp-content/uploads/AGR_RB4000_Brochure_FR.pdf" target="_blank" rel="noopener">brochure RB 4000 FR</a>) : semi-critique (Pu − Pd ≤ 0,5 Pu) <code>Q = KG × √(Pd × (Pu − Pd))</code> ; critique <code>Q = KG × Pu/2</code> ; Q en m³/h à 15 °C, converti en Nm³/h (× 273,15/288,15) ; correction √(0,6/d).</li>
+      <li><b>Pietro Fiorentini</b> (EN 334, par exemple <a href="https://fiorentini.com/wp-content/uploads/2024/12/reval182_technicalbrochure_FRA_revL.pdf" target="_blank" rel="noopener">brochure Reval 182 FRA rev L</a>, p. 31) : sous-critique (Pu &lt; 2 Pd) <code>Q = 0,526 × Cg × Pu × sin(K1 × √((Pu − Pd)/Pu))</code>, sinus en degrés ; critique <code>Q = 0,526 × Cg × Pu</code> ; Q en Stm³/h converti en Nm³/h (× 0,94795) ; correction <code>Fc = √(175,8 / (d × (273,16 + T)))</code> (référence d 0,61, 15 °C).</li>
+      <li><b>Emerson Cg / C1</b> (<a href="https://d1-live.emerson.com/documents/automation/data-sheets-bm6x-slam-shut-valves-bulletin-tartarini-fr-fr-fr-10594478.pdf" target="_blank" rel="noopener">bulletin Tartarini BM6X, D104044XFR2 (04/2024)</a>, p. 6) : <code>Q = 0,525 × Cg × P1 × sin(3417/C1 × √((P1 − P2)/P1))</code>, sinus en degrés plafonné à 90° (régime critique) ; Q en Stm³/h ; correction √(0,6/d).</li>
       <li><b>Débit nominal</b> (Emerson Francel, Mesura) : débit constructeur pour le gaz naturel ; aucun calcul. Pour les régulateurs à pression de sortie fixe, la pression aval saisie doit être l'une des pressions du modèle (tolérance 0,5 mbar).</li>
-      <li><b>Vitesse</b> (manuel Direxi, p. 17) : <code>V (m/s) = 354 × Q (Nm³/h) / (P absolue × DN² (mm))</code>. Limites constructeur seulement quand elles sont chiffrées : 100 m/s (Direxi, RB 4000), 150 m/s (Dival 600).</li>
+      <li><b>Vitesse</b> (manuel Direxi 4000, p. 17) : <code>V (m/s) = 354 × Q (Nm³/h) / (P absolue × DN² (mm))</code>. Limites constructeur seulement quand elles sont chiffrées : 100 m/s (Direxi, RB 4000), 150 m/s (Dival 600).</li>
       <li>Les textes des documents Dresser, Fiorentini, Emerson et Mesura ont été lus via une lecture web résumée (les sites constructeurs ne sont pas téléchargeables directement) : valeurs recoupées avec les extraits de recherche, mais à vérifier sur les PDF originaux avant usage contractuel.</li>
     </ul>
 
@@ -170,20 +171,30 @@
 
     <h3>Documents examinés mais non intégrés</h3>
     <ul>
-      <li>Dresser 133 / 233 : tableaux de débits par orifice trop longs pour être relevés fiablement ; plusieurs valeurs incohérentes.</li>
-      <li>Dresser ROOTS B31 / B34 : gamme nord-américaine (SCFH, PSIG).</li>
-      <li>Fiorentini FE : aucun coefficient ni tableau de débit (plage 6 à 50 m³/h seulement).</li>
-      <li>Fiorentini Stabilisateurs : Cg sans K1 ni formule.</li>
-      <li>Tartarini série M : tableaux de débits de plusieurs centaines de valeurs, non relevés.</li>
-      <li>Tartarini FL : tableau Cg / C1 absent de la copie consultée.</li>
-      <li>Tartarini B/240 et RP : seul un Cg = 280 de décharge (ATEX), pas de coefficient de débit.</li>
-      <li>Fisher 627 : guide d'installation sans données de débit.</li>
-      <li>Francel REGAL 3, Tartarini Cronos, PDIM, KFLEX : régulateurs de postes réseau (sans client ni compteur), hors du périmètre de l'outil.</li>
-      <li>Briffault (fiche ds081180) : remplacé en Ver.2.4 par les notices Mesura (correspondance colonnes / modèles déduite, plage d'entrée du C40 contradictoire).</li>
-      <li>Honeywell RMG 512 : tableau KG illisible (copie dégradée) ; RMG 300 : une seule valeur (KG 65, DN25, siège 11 mm), sans formule.</li>
+      <li><a href="https://dresserutility.com/wp-content/uploads/AGR_133_233_Brochure_FR_AB.pdf" target="_blank" rel="noopener">Dresser 133 / 233</a> : tableaux de débits par orifice trop longs pour être relevés fiablement ; plusieurs valeurs incohérentes.</li>
+      <li><a href="https://dresserutility.com/wp-content/uploads/ROOTS-Regulators-B31-Spec-Sheet-1.pdf" target="_blank" rel="noopener">Dresser ROOTS B31 / B34</a> : gamme nord-américaine (SCFH, PSIG).</li>
+      <li><a href="https://www.fiorentini.com/wp-content/uploads/2022/03/modfe_technicalbrochure_FRA_revA.pdf" target="_blank" rel="noopener">Fiorentini FE</a> : aucun coefficient ni tableau de débit (plage 6 à 50 m³/h seulement).</li>
+      <li><a href="https://www.fiorentini.com/wp-content/uploads/2023/07/governors_technicalbrochure_FRA_revB.pdf" target="_blank" rel="noopener">Fiorentini Stabilisateurs</a> : Cg sans K1 ni formule.</li>
+      <li><a href="https://s1-live.emerson.com/documents/automation/data-sheets-m-series-bulletin-tartarini-fr-fr-7261216.pdf" target="_blank" rel="noopener">Tartarini série M</a> : tableaux de débits de plusieurs centaines de valeurs, non relevés.</li>
+      <li><a href="https://pdf.directindustry.com/pdf/tartarini/fl-series/112811-607059.html" target="_blank" rel="noopener">Tartarini FL</a> : tableau Cg / C1 absent de la copie consultée.</li>
+      <li><a href="https://s1-live.emerson.com/documents/automation/manuals-b240-r%C3%A9gulateur-%C3%A0-ressort-equilibr%C3%A9s-notice-technique-b-240-series-spring-loaded-pressure-regulators-instruction-manual-emerson-tartarini-fr-fr-6311664.pdf" target="_blank" rel="noopener">Tartarini B/240</a> et <a href="https://s1-live.emerson.com/documents/automation/manuals-guides-s%C3%A9rie-rp-notice-technique-tartarini-fr-183510.pdf" target="_blank" rel="noopener">RP</a> : seul un Cg = 280 de décharge (ATEX), pas de coefficient de débit.</li>
+      <li>Emerson Francel « B25 / BCH30 et batteries », <a href="https://emerson.com/documents/automation/brochure-b-french-flyer-francel-fr-135366.pdf" target="_blank" rel="noopener">flyer 0614EN-B-FLI (06/2014)</a> : remplacé en Ver.2.3 par la brochure D352681XFR2 (06/18).</li>
+      <li><a href="https://d1-live.emerson.com/documents/automation/installation-guide-627-627r-627m-627mr-627h-627hm-627lb-fisher-fr-138776.pdf" target="_blank" rel="noopener">Fisher 627</a> : guide d'installation sans données de débit.</li>
+      <li>Francel REGAL 3 (<a href="https://emerson.com/documents/automation/regal-3-pressure-reducing-regulator-bulletin-en-11748972.pdf" target="_blank" rel="noopener">bulletin</a>, <a href="https://www.emerson.com/is/content/emerson/en/final-control/flow-controls/documents/d103692x012.pdf" target="_blank" rel="noopener">manuel D103692X012</a>, <a href="https://fixfr.com/doc/661005/francel-regal-3-r%C3%A9gulateurs-manuel-utilisateur" target="_blank" rel="noopener">notice FR</a>), <a href="https://pdf.directindustry.com/pdf/tartarini/cronos-series/112811-607060.html" target="_blank" rel="noopener">Tartarini Cronos</a>, PDIM, KFLEX : régulateurs de postes réseau (sans client ni compteur), hors du périmètre de l'outil.</li>
+      <li><a href="https://www.sanitaire-distribution.fr/bibl/fiches_techniques_ensemble/ds081180.pdf" target="_blank" rel="noopener">Briffault (fiche ds081180)</a> : remplacé en Ver.2.4 par les notices Mesura (correspondance colonnes / modèles déduite, plage d'entrée du C40 contradictoire).</li>
+      <li><a href="https://www.honeywell.com.cn/content/dam/honcn/documents/industry-automation/natural-gas/gas-pressure-regulating-products/512-series-pressure-regulating-valve/%E9%9C%8D%E5%B0%BC%E9%9F%A6%E5%B0%94%E6%B0%94%E4%BD%93%E8%B0%83%E5%8E%8B%E9%98%80%20HON%20512.pdf" target="_blank" rel="noopener">Honeywell RMG 512</a> : tableau KG illisible (copie dégradée) ; <a href="https://issuu.com/neueformen/docs/300_00_gb_0006" target="_blank" rel="noopener">RMG 300</a> : une seule valeur (KG 65, DN25, siège 11 mm), sans formule.</li>
     </ul>
 
-    <h3>5. Règles de diagnostic de l'onglet « Vérifier »</h3>
+    <h3>5. Documents fournis (sans lien public)</h3>
+    <ul>
+      <li>Manuel Dresser Direxi 4000, réf. 3400992807 AG : p. 9, 11, 13, 17.</li>
+      <li>Brochure Dresser Reduxi 4700, réf. 340-099-4045 (3.25) : p. 1, 2, 6.</li>
+      <li>EDIPOST 2 V9.10 (outil interne GRDF) : onglets « Outil de définition », « Choix débit max », « Liste produits ».</li>
+      <li>Rapport BTS E7 « PDL Saint-Mandrier » (document personnel).</li>
+    </ul>
+    <p class="note">Les autres liens de cette page renvoient aux documents publics lus sur les sites des constructeurs et des organismes. Ils ont été lus via une lecture web résumée et peuvent avoir changé depuis.</p>
+
+    <h3>6. Règles de diagnostic de l'onglet « Vérifier »</h3>
     <ul>
       <li><b>Compteur sous-dimensionné</b> : débit réel &gt; Qmax du calibre installé.</li>
       <li><b>Compteur surdimensionné</b> : un calibre plus petit couvre déjà le débit réel.</li>
@@ -195,6 +206,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.2.6</b> : onglet Références : liens vers chaque document consulté (régulateurs intégrés et non intégrés, OIML, certificats LNE, flyer Fiorentini MM, bulletin Tartarini BM6X), liste des documents fournis ; correspondances G1,6 = 2,5 et G2,5 = 4 m³/h confirmées par un certificat LNE.</li>
       <li><b>Ver.2.5</b> : références des documents (sources, pages, remarques) retirées des onglets Dimensionner et Vérifier, regroupées dans Références ; noms de modèles sans type de document (Direxi 4000 (coef. K), RB 4000 (coef. KG), Reduxi 4700, RB 4700).</li>
       <li><b>Ver.2.4</b> : Briffault remplacé par les notices Mesura : régulateurs B6, B10, B25, BCH30, C40, CCH50, C65, CCH80, C100 et batteries Bb40, Bb65, Bb100, BbCH50, BbCH80, BbCH130 (débits gaz naturel) ; pressions de sortie fixes contrôlées (21 / 27 / 50 / 300 mbar selon le modèle), y compris pour les batteries Emerson.</li>
       <li><b>Ver.2.3</b> : batteries Francel corrigées d'après la brochure Emerson D352681XFR2 (06/18) : BbCH130 = 120 m³/h(n) au lieu de 130, désignation BbCH80.</li>
@@ -219,7 +231,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.2.5";
+const VERSION = "Ver.2.6";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
@@ -716,9 +728,11 @@ function renderVerif(){
 }
 
 /* ---------- Références générées depuis la base ---------- */
+const LIENS = {"direxi4000": [], "reduxi4700": [], "rb4000b": [["Brochure RB 4000 FR", "https://dresserutility.com/wp-content/uploads/AGR_RB4000_Brochure_FR.pdf"]], "rb4700b": [["Brochure RB 4700 FR", "https://dresserutility.com/wp-content/uploads/AGR-RB4700-Brochure-FR.pdf"]], "rb4600": [["Brochure RB 4600", "https://dresserutility.com/wp-content/uploads/AGR-RB4600-Brochure.pdf"]], "rb1700": [["Brochure RB 1700 / 1800 FR", "https://dresserutility.com/wp-content/uploads/317-099-4024AGRRB1700.1800.FBrochureDUS.AGR_.FR_.014.AA_.pdf"]], "rr16": [["Brochure RR 16 FR", "https://dresserutility.com/wp-content/uploads/AGR_RR16_Brochure_FR_AB.pdf"]], "reval182": [["Brochure Reval 182 FRA rev L", "https://fiorentini.com/wp-content/uploads/2024/12/reval182_technicalbrochure_FRA_revL.pdf"]], "reflux819": [["Brochure Reflux 819 FRE rev D", "https://www.fiorentini.com/wp-content/uploads/2024/02/reflux819_technicalbrochure_FRE_revD.pdf"]], "norval": [["Brochure Norval FRA rev O", "https://fiorentini.com/wp-content/uploads/2024/11/norval_technicalbrochure_FRA_revO.pdf"]], "dixi": [["Brochure Dixi FRA rev C", "https://fiorentini.com/wp-content/uploads/2024/11/dixi_technicalbrochure_FRA_revC.pdf"]], "aperval101": [["Brochure Aperval 101 FRA rev C", "https://www.fiorentini.com/wp-content/uploads/2024/02/aperval101_technicalbrochure_FRA_revC.pdf"]], "staflux185": [["Brochure Staflux 185 FRE rev B", "https://www.fiorentini.com/wp-content/uploads/2023/11/staflux185_technicalbrochure_FRE_revB.pdf"]], "stafluxmini": [["Brochure Staflux Mini FRE rev B", "https://www.fiorentini.com/wp-content/uploads/2023/11/stafluxmini_technicalbrochure_FRE_revB.pdf"]], "aperflux851": [["Brochure Aperflux 851 FRA rev C", "https://www.fiorentini.com/wp-content/uploads/2023/06/aperflux851_technicalbrochure_FRA_revC.pdf"]], "dival507": [["Brochure Dival 507-512 FRA rev A", "https://www.fiorentini.com/wp-content/uploads/2022/11/dival507-512_technicalbrochure_FRA_revA.pdf"]], "dival600": [["Brochure Dival 600 FRE", "https://www.fiorentini.com/wp-content/uploads/2021/03/dival600_brochure_FRE.pdf"]], "dival160ap": [["Brochure Dival 160 AP FRE rev A", "https://www.fiorentini.com/wp-content/uploads/2021/03/dival160ap_technicalbrochure_FRE_revA.pdf"], ["Tableau récapitulatif Cg / K1 (copie Scribd)", "https://www.scribd.com/doc/267597346/Petro-Regulator"]], "trias": [["Brochure Trias FRA rev B", "https://www.fiorentini.com/wp-content/uploads/2021/03/trias_technicalbrochure_FRA_revB.pdf"]], "dival700": [["Brochure Dival 700 FRA rev A", "https://www.fiorentini.com/wp-content/uploads/2023/06/dival700_technicalbrochure_FRA_revA.pdf"]], "ezr": [["Notice technique EZR FR", "https://s1-live.emerson.com/documents/automation/manuals-guides-notice-technique-type-ezr-r%C3%A9gulateur-pilot%C3%A9-fisher-fr-1504860.pdf"], ["Bulletin Tartarini BM6X (formule)", "https://d1-live.emerson.com/documents/automation/data-sheets-bm6x-slam-shut-valves-bulletin-tartarini-fr-fr-fr-10594478.pdf"]], "francelb25": [["Brochure D352681XFR2", "https://www.emerson.com/is/content/emerson/fr/final-control/flow-controls/documents/d352681x012-brochure-b25-or-bch30-expansion-battery.pdf"]], "mesura": [["Notice B6", "https://www.mesura.fr/assets/PDFs/notice-mesura-b6-nf-1.pdf"], ["Notice B10", "https://www.mesura.fr/assets/PDFs/notice-mesura-b10-nf.pdf"], ["Notice B25 BCH30", "https://www.mesura.fr/assets/PDFs/notice-mesura-b25-bch30-nf.pdf"], ["Notice C40 CCH50", "https://www.mesura.fr/assets/PDFs/notice-mesura-c40-cch50-nf.pdf"], ["Notice C65 CCH80 C100", "https://www.mesura.fr/assets/PDFs/notice-mesura-c65-c100-cch80-nf.pdf"], ["Page Documentation Mesura", "https://www.mesura.fr/documentation"]], "mesurabb": [["Notice Batteries", "https://www.mesura.fr/assets/PDFs/notice-mesura-bb-bbch-nf.pdf"], ["Page Documentation Mesura", "https://www.mesura.fr/documentation"]]};
+
 function renderRefs(){
   const F = FORMULES;
-  $("ref-regs").innerHTML = REGULATEURS.map(r => `<li><b>${r.marque} — ${r.nom}</b> (${r.type}) : ${r.source} — ${r.refs}. Formule : ${({dresserK:"Dresser K (Nm³/h)",kg:"Dresser KG (m³/h à 15 °C)",cg:"Fiorentini Cg / K1 (Stm³/h)",emerson:"Emerson Cg / C1 (Stm³/h)",nominal:"débit nominal constructeur",table:"tableau de débits constructeur"})[r.formule]} ; correction ${F[r.formule].corrTxt} ; ${r.chargeTxt}.${r.notes.length?" "+r.notes.join(" "):""}</li>`).join("");
+  $("ref-regs").innerHTML = REGULATEURS.map(r => `<li><b>${r.marque} — ${r.nom}</b> (${r.type}) : ${r.source} — ${r.refs}. Formule : ${({dresserK:"Dresser K (Nm³/h)",kg:"Dresser KG (m³/h à 15 °C)",cg:"Fiorentini Cg / K1 (Stm³/h)",emerson:"Emerson Cg / C1 (Stm³/h)",nominal:"débit nominal constructeur",table:"tableau de débits constructeur"})[r.formule]} ; correction ${F[r.formule].corrTxt} ; ${r.chargeTxt}.${r.notes.length?" "+r.notes.join(" "):""}<br>${(LIENS[r.id]||[]).length ? "Liens : " + LIENS[r.id].map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(" · ") : "Document fourni, pas de lien public trouvé."}</li>`).join("");
 }
 
 /* ---------- Initialisation ---------- */
