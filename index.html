@@ -83,7 +83,7 @@
     <div class="grid" style="margin-top:12px">
       <div><label>PCS (kWh/m³(n))</label><input id="d-pcs" type="number" step="0.01" value="10.7"></div>
       <div><label>Pression de service client (aval)</label>
-        <div class="pin"><input id="d-pav" type="number" step="any" placeholder="ex. 300"><select id="d-pav-u"><option value="mbar">mbar</option><option value="bar">bar</option></select></div></div>
+        <div class="pin"><input id="d-pav" type="number" step="any"><select id="d-pav-u"><option value="mbar">mbar</option><option value="bar">bar</option></select></div></div>
     </div>
   </div>
 
@@ -91,7 +91,7 @@
     <h2>Alimentation du poste</h2>
     <div class="grid">
       <div><label>Pression amont</label>
-        <div class="pin"><input id="d-pam" type="number" step="any" placeholder="ex. 4"><select id="d-pam-u"><option value="bar">bar</option><option value="mbar">mbar</option></select></div></div>
+        <div class="pin"><input id="d-pam" type="number" step="any"><select id="d-pam-u"><option value="bar">bar</option><option value="mbar">mbar</option></select></div></div>
       <div><label>Densité du gaz d</label><input id="d-d" type="number" step="0.01" value="0.6"></div>
       <div><label>Température du gaz (°C)</label><input id="d-t" type="number" step="1" value="0"></div>
     </div>
@@ -113,7 +113,7 @@
     <div class="grid" style="margin-top:12px">
       <div><label>PCS (kWh/m³(n))</label><input id="v-pcs" type="number" step="0.01" value="10.7"></div>
       <div><label>Pression de service client (aval)</label>
-        <div class="pin"><input id="v-pav" type="number" step="any" placeholder="ex. 1"><select id="v-pav-u"><option value="mbar">mbar</option><option value="bar">bar</option></select></div></div>
+        <div class="pin"><input id="v-pav" type="number" step="any"><select id="v-pav-u"><option value="mbar">mbar</option><option value="bar">bar</option></select></div></div>
     </div>
   </div>
 
@@ -174,6 +174,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.1.7</b> : exemples retirés des champs de pression (ex. 300, ex. 4, ex. 1).</li>
       <li><b>Ver.1.6</b> : champ de désignation retiré, seules les puissances (kW) sont saisies.</li>
       <li><b>Ver.1.5</b> : champ puissance (kW) placé en premier dans chaque ligne d'appareil, désignation facultative en second ; Qmax des petits compteurs affiché avec une décimale (G1,6 = 2,5 m³/h) (corrige une saisie de la puissance dans le champ du nom, qui ne donnait aucun résultat).</li>
       <li><b>Ver.1.4</b> : champ « Appareil » sans l'exemple « (ex. chaudière) ».</li>
@@ -189,7 +190,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.1.6";
+const VERSION = "Ver.1.7";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
