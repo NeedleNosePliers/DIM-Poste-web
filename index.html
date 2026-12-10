@@ -162,11 +162,21 @@
       <li><b>p. 17, §6</b> : <code>V (m/s) = 354 × Q (Nm³/h) / (P absolue × DN² (mm))</code> ; 40 m/s recommandés à la prise d'impulsion ; jusqu'à 100 m/s à la bride de sortie du régulateur.</li>
     </ul>
 
-    <h3>4. Règles de diagnostic de l'onglet « Vérifier »</h3>
+    <h3>4. Régulateur Dresser Reduxi 4700 (piloté)</h3>
+    <p>Source : brochure Dresser « Reduxi 4700 », réf. 340-099-4045 (3.25).</p>
+    <ul>
+      <li><b>p. 2, Capacité de débit</b> : semi-critique (Pu − Pd ≤ 0,5 Pu) <code>Q = KG × √(Pd × (Pu − Pd))</code> (variante donnée : <code>Q = KG × Pu/2 × sin[K1 × √((Pu − Pd)/Pu)]</code>, angle en degrés) ; critique (Pu − Pd &gt; 0,5 Pu) <code>Q = KG × Pu / 2</code> ; Pu et Pd en bar absolus ; Q en m³/h aux conditions standard 1,013 bar et 15 °C, pour d = 0,6. L'appli convertit en Nm³/h (× 273,15/288,15).</li>
+      <li><b>p. 2</b> : KG base 520 / 1 150 / 2 050 / 4 400 / 7 500 ; avec clapet de sécurité et silencieux 490 / 1 050 / 1 750 / 3 700 / 6 000 (DN 25 / 40 / 50 / 80 / 100) ; K1 105 / 105 / 105 / 100 / 95.</li>
+      <li><b>p. 2</b> : facteurs de correction par gaz (air 0,77, propane 0,63…) égaux à √(0,6/d) pour tous les gaz listés ; aucune correction de température donnée.</li>
+      <li><b>p. 1</b> : pression amont 25 bar ; pression aval 5 mbar – 13 bar ; différence de pression 0,5 bar mini ; précision jusqu'à AC1 / SG 2,5.</li>
+      <li>Aucune limite de charge (équivalent des 70 % Direxi) ni limite de vitesse indiquée dans la brochure ; DN de sortie non précisé (pris égal au DN nominal).</li>
+    </ul>
+
+    <h3>5. Règles de diagnostic de l'onglet « Vérifier »</h3>
     <ul>
       <li><b>Compteur sous-dimensionné</b> : débit réel &gt; Qmax du calibre installé.</li>
       <li><b>Compteur surdimensionné</b> : un calibre plus petit couvre déjà le débit réel.</li>
-      <li><b>Régulateur sous-dimensionné</b> : débit &gt; 70 % du Qmax calculé (hors précision RG5/SG10), ou &gt; 100 % (capacité insuffisante).</li>
+      <li><b>Régulateur sous-dimensionné</b> : débit &gt; capacité utile (70 % du Qmax pour le Direxi 4000, 100 % pour le Reduxi 4700), ou &gt; Qmax (capacité insuffisante).</li>
       <li><b>Régulateur surdimensionné</b> : un DN plus petit de la même version tient le débit sous 70 %.</li>
     </ul>
     <p class="note">Ces deux règles de surdimensionnement sont des choix de l'outil (« le plus petit calibre qui suffit »), pas des seuils tirés d'une norme.</p>
@@ -174,6 +184,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.1.8</b> : ajout du régulateur Dresser Reduxi 4700 (brochure réf. 340-099-4045) ; formule, correction, limite de charge et plages de pression propres à chaque régulateur.</li>
       <li><b>Ver.1.7</b> : exemples retirés des champs de pression (ex. 300, ex. 4, ex. 1).</li>
       <li><b>Ver.1.6</b> : champ de désignation retiré, seules les puissances (kW) sont saisies.</li>
       <li><b>Ver.1.5</b> : champ puissance (kW) placé en premier dans chaque ligne d'appareil, désignation facultative en second ; Qmax des petits compteurs affiché avec une décimale (G1,6 = 2,5 m³/h) (corrige une saisie de la puissance dans le champ du nom, qui ne donnait aucun résultat).</li>
@@ -190,7 +201,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.1.7";
+const VERSION = "Ver.1.8";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
@@ -200,10 +211,24 @@ const COMPTEURS = [
   {g:"G160",qmax:250},{g:"G250",qmax:400},{g:"G400",qmax:650},{g:"G650",qmax:1000},{g:"G1000",qmax:1600}
 ];
 
-// Régulateurs : structure prévue pour ajouter d'autres fabricants (formule "kpe2" = Dresser)
+// Régulateurs : chaque fiche porte sa formule, sa correction, sa limite de charge et ses plages (avec pages sources)
+const T_STD = 273.15/288.15; // m3/h à 15 °C -> Nm3/h (0 °C), même pression 1,013 bar
+
 const REGULATEURS = [{
-  id:"direxi4000", nom:"Dresser Direxi 4000", source:"Manuel Dresser 3400992807 AG",
-  formule:"kpe2", charge:0.70, amont:[0.5,5],
+  id:"direxi4000", nom:"Dresser Direxi 4000", type:"action directe",
+  source:"Manuel Dresser Direxi 4000, réf. 3400992807 AG",
+  coef:"K",
+  // p.11 §2.10 : Qmax en Nm3/h pour d = 0,6
+  capa(K, pe, pa){ const r = pe/pa;
+    if (r >= 2) return {q:K*pe/2, regime:"critique", r};
+    return {q:K*Math.sqrt(pa*(pe-pa)), regime:"non critique", r}; },
+  // p.11 §2.12
+  corr(d, tC){ return Math.sqrt((0.6/d)*(273/(273+tC))); },
+  corrTxt:"C1 = √(0,6/d × 273/T) (p. 11)",
+  charge:0.70, chargeTxt:"capacité utile = 70 % du Qmax (précision RG5 / SG10, p. 11)",
+  amont:[0.5,5], dpMin:null, vmax:100,
+  refs:{amont:"p. 9", aval:"p. 9", charge:"p. 11", vitesse:"p. 17"},
+  notes:[],
   dns:[
     {dn:"25",   sortie:25, aval:[0.018,2.5]},
     {dn:"40",   sortie:40, aval:null},
@@ -212,10 +237,38 @@ const REGULATEURS = [{
     {dn:"80",   sortie:80, aval:[0.017,2.1]}
   ],
   versions:[
-    {code:"4010-20-30 (40)", label:"Sans silencieux – sans VS", K:{"25":290,"40":900,"50":1480,"50x80":1800,"80":2900}},
-    {code:"4011/12-21/22-31/32 (41/42)", label:"Sans silencieux – avec VS", K:{"25":275,"40":855,"50":1405,"50x80":1710,"80":2760}},
-    {code:"4010-20-30 (40) S", label:"Avec silencieux – sans VS", K:{"25":260,"40":810,"50":1345,"50x80":1635,"80":2610}},
-    {code:"4011/12-21/22-31/32 (41/42) S", label:"Avec silencieux – avec VS", K:{"25":250,"40":770,"50":1285,"50x80":1585,"80":2520}}
+    {label:"Sans silencieux – sans VS", K:{"25":290,"40":900,"50":1480,"50x80":1800,"80":2900}},
+    {label:"Sans silencieux – avec VS", K:{"25":275,"40":855,"50":1405,"50x80":1710,"80":2760}},
+    {label:"Avec silencieux – sans VS", K:{"25":260,"40":810,"50":1345,"50x80":1635,"80":2610}},
+    {label:"Avec silencieux – avec VS", K:{"25":250,"40":770,"50":1285,"50x80":1585,"80":2520}}
+  ]
+},{
+  id:"reduxi4700", nom:"Dresser Reduxi 4700", type:"piloté",
+  source:"Brochure Dresser Reduxi 4700, réf. 340-099-4045 (3.25)",
+  coef:"KG",
+  // p.2 : Q en m3/h aux conditions standard (1,013 bar, 15 °C) pour d = 0,6 ; converti en Nm3/h
+  capa(K, pu, pd){ const r = pu/pd;
+    if ((pu-pd) > 0.5*pu) return {q:K*pu/2*T_STD, regime:"critique", r};
+    return {q:K*Math.sqrt(pd*(pu-pd))*T_STD, regime:"semi-critique", r}; },
+  // p.2 : table de facteurs = √(0,6/d) pour tous les gaz listés ; pas de correction de température
+  corr(d, tC){ return Math.sqrt(0.6/d); },
+  corrTxt:"facteur √(0,6/d), sans correction de température (p. 2)",
+  charge:1.0, chargeTxt:"capacité utile = 100 % du Qmax (aucune limite de charge indiquée dans la brochure)",
+  amont:[null,25], dpMin:0.5, vmax:null,
+  refs:{amont:"p. 1", aval:"p. 1", charge:"p. 2", vitesse:"—"},
+  notes:["Débits de la brochure à 15 °C convertis en Nm³/h (× 273,15/288,15 = 0,948).",
+         "Formule semi-critique retenue : KG × √(Pd × (Pu − Pd)) ; la brochure donne aussi une variante en sinus avec K1 (p. 2).",
+         "DN de sortie pris égal au DN nominal (non précisé dans la brochure) ; aucune limite de vitesse indiquée."],
+  dns:[
+    {dn:"25", sortie:25, aval:[0.005,13]},
+    {dn:"40", sortie:40, aval:[0.005,13]},
+    {dn:"50", sortie:50, aval:[0.005,13]},
+    {dn:"80", sortie:80, aval:[0.005,13]},
+    {dn:"100",sortie:100,aval:[0.005,13]}
+  ],
+  versions:[
+    {label:"Base", K:{"25":520,"40":1150,"50":2050,"80":4400,"100":7500}},
+    {label:"Avec clapet de sécurité et silencieux", K:{"25":490,"40":1050,"50":1750,"80":3700,"100":6000}}
   ]
 }];
 
@@ -233,38 +286,34 @@ function choixCompteur(qr){
   return c ? {...c, taux: qr/c.qmax} : null;
 }
 
-function c1(d, tC){ return Math.sqrt((0.6/d) * (273/(273+tC))); }
-
-// Capacité régulateur, formule Dresser (p.11)
-function capaKpe2(K, peAbs, paAbs){
-  const r = peAbs/paAbs;
-  if (r >= 2) return {q: K*peAbs/2, regime:"critique", r};
-  return {q: K*Math.sqrt(paAbs*(peAbs-paAbs)), regime:"non critique", r};
-}
-
 function vitesse(qn, pAbs, dnmm){ return 354*qn/(pAbs*dnmm*dnmm); }
+
+// Contrôle des pressions propres au régulateur (indépendant du DN)
+function verifPressions(reg, pAm, pAv){
+  const a = [];
+  if (reg.amont[0]!==null && pAm < reg.amont[0]) a.push(`pression amont < ${reg.amont[0]} bar`);
+  if (reg.amont[1]!==null && pAm > reg.amont[1]) a.push(`pression amont > ${reg.amont[1]} bar`);
+  if (reg.dpMin!==null && (pAm - pAv) < reg.dpMin) a.push(`différence amont/aval < ${reg.dpMin} bar`);
+  return a;
+}
 
 // Analyse d'un DN donné pour une version donnée
 function analyseDN(reg, ver, dnObj, ctx){
   const K = ver.K[dnObj.dn];
   const peAbs = abs(ctx.pAm), paAbs = abs(ctx.pAv);
-  const cap = capaKpe2(K, peAbs, paAbs);
-  const qmax = cap.q * ctx.c1;
+  const cap = reg.capa(K, peAbs, paAbs);
+  const corr = reg.corr(ctx.d, ctx.tC);
+  const qmax = cap.q * corr;
   const qutile = qmax * reg.charge;
-  const alertes = [];
-  if (dnObj.aval){ if (ctx.pAv < dnObj.aval[0] || ctx.pAv > dnObj.aval[1]) alertes.push("pression aval hors plage du DN"); }
-  else alertes.push("plage aval non précisée pour ce DN");
+  const alertes = verifPressions(reg, ctx.pAm, ctx.pAv);
+  const avalOk = !!dnObj.aval && ctx.pAv >= dnObj.aval[0] && ctx.pAv <= dnObj.aval[1];
+  if (!dnObj.aval) alertes.push("plage aval non précisée pour ce DN");
+  else if (!avalOk) alertes.push("pression aval hors plage");
   const v = vitesse(ctx.qn, paAbs, dnObj.sortie);
-  if (v > 100) alertes.push("vitesse > 100 m/s à la bride de sortie");
-  const tauxQmax = ctx.qn / qmax;
-  const ok = ctx.qn <= qutile && dnObj.aval && ctx.pAv >= dnObj.aval[0] && ctx.pAv <= dnObj.aval[1] && v <= 100;
-  return {dn:dnObj.dn, K, regime:cap.regime, ratio:cap.r, qmax, qutile, tauxQmax, v, ok, alertes};
-}
-
-function verifAmont(reg, pAm){
-  const a = [];
-  if (!isNaN(pAm) && (pAm < reg.amont[0] || pAm > reg.amont[1])) a.push(`pression amont hors plage ${reg.amont[0]}–${reg.amont[1]} bar`);
-  return a;
+  const vOk = reg.vmax===null || v <= reg.vmax;
+  if (!vOk) alertes.push(`vitesse > ${reg.vmax} m/s à la bride de sortie`);
+  const ok = ctx.qn <= qutile && avalOk && vOk && verifPressions(reg, ctx.pAm, ctx.pAv).length===0;
+  return {dn:dnObj.dn, K, regime:cap.regime, ratio:cap.r, corr, qmax, qutile, v, vOk, avalOk, ok, alertes};
 }
 </script>
 
@@ -314,30 +363,28 @@ function renderDim(){
     <div class="kpi"><div class="l">Compteur mini</div><div class="v">${cpt? cpt.g : "> G1000"}</div><div class="s">${cpt? `Qmax ${f1(cpt.qmax)} m³/h · charge ${pct(cpt.taux)}` : "hors gamme de l'outil"}</div></div>
   </div>`;
 
-  // Régulateur
-  if (isNaN(pAm)) { h += `<p class="note" style="margin-top:12px">Saisir la pression amont pour calculer le régulateur.</p>`; out.innerHTML = h; return; }
+  if (isNaN(pAm)) { h += `<p class="note" style="margin-top:12px">Saisir la pression amont pour calculer les régulateurs.</p>`; out.innerHTML = h; return; }
   if (pAm <= pAv) { h += `<p class="err">La pression amont doit être supérieure à la pression aval.</p>`; out.innerHTML = h; return; }
   if (!(d>0) || isNaN(tC)) { h += `<p class="err">Densité ou température invalide.</p>`; out.innerHTML = h; return; }
 
-  const reg = REGULATEURS[0];
-  const ctx = {qn, pAv, pAm, c1:c1(d,tC)};
-  const amontA = verifAmont(reg, pAm);
-  const dns = reg.dns;
-  const r0 = analyseDN(reg, reg.versions[0], dns[0], ctx);
-
-  h += `<h2 style="margin-top:16px">Régulateur — ${reg.nom}</h2>
-  <p class="note" style="margin-top:0">Pe/Pa = ${f2(r0.ratio)} → régime <b>${r0.regime}</b> · C1 = ${f2(ctx.c1)} · capacité utile = 70 % du Qmax (précision RG5 / SG10).</p>`;
-  if (amontA.length) h += `<p class="err">⚠ ${amontA.join(" ; ")} (plage d'entrée de l'appareil, p. 9).</p>`;
-
-  h += `<div class="scroll"><table><thead><tr><th>Version</th>${dns.map(x=>`<th>DN${x.dn}</th>`).join("")}<th>DN conseillé</th></tr></thead><tbody>`;
-  reg.versions.forEach(ver => {
-    const res = dns.map(x => analyseDN(reg, ver, x, ctx));
-    const best = res.find(r => r.ok);
-    h += `<tr><td>${ver.label}</td>${res.map(r => `<td class="${r.ok?'':'ko'}" title="K=${r.K} · Qmax ${f0(r.qmax)} Nm³/h · ${r.alertes.join(', ')}">${f0(r.qutile)}<br><span style="font-size:11px">${pct(ctx.qn/r.qutile)} · ${f0(r.v)} m/s</span></td>`).join("")}
-      <td>${best? `<span class="tag t-ok">DN${best.dn}</span>` : `<span class="tag t-bad">aucun</span>`}</td></tr>`;
+  const ctx = {qn, pAv, pAm, d, tC};
+  REGULATEURS.forEach(reg => {
+    const r0 = analyseDN(reg, reg.versions[0], reg.dns[0], ctx);
+    const press = verifPressions(reg, pAm, pAv);
+    h += `<h2 style="margin-top:18px">Régulateur — ${reg.nom} (${reg.type})</h2>
+    <p class="note" style="margin-top:0">Pe/Pa = ${f2(r0.ratio)} → régime <b>${r0.regime}</b> · correction ${f2(r0.corr)} : ${reg.corrTxt} · ${reg.chargeTxt}.</p>`;
+    if (press.length) h += `<p class="err">⚠ ${press.join(" ; ")} (${reg.refs.amont}) : appareil non utilisable dans ces conditions.</p>`;
+    h += `<div class="scroll"><table><thead><tr><th>Version</th>${reg.dns.map(x=>`<th>DN${x.dn}</th>`).join("")}<th>DN conseillé</th></tr></thead><tbody>`;
+    reg.versions.forEach(ver => {
+      const res = reg.dns.map(x => analyseDN(reg, ver, x, ctx));
+      const best = res.find(r => r.ok);
+      h += `<tr><td>${ver.label}</td>${res.map(r => `<td class="${r.ok?'':'ko'}" title="${reg.coef}=${r.K} · Qmax ${f0(r.qmax)} Nm³/h${r.alertes.length?' · '+r.alertes.join(', '):''}">${f0(r.qutile)}<br><span style="font-size:11px">${pct(qn/r.qutile)} · ${f0(r.v)} m/s</span></td>`).join("")}
+        <td>${best? `<span class="tag t-ok">DN${best.dn}</span>` : `<span class="tag t-bad">aucun</span>`}</td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+    if (reg.notes.length) h += `<p class="note">${reg.notes.join("<br>")}</p>`;
   });
-  h += `</tbody></table></div>
-  <p class="note">Chaque case : capacité utile à 70 % (Nm³/h), puis charge du régulateur par rapport à cette capacité et vitesse à la bride de sortie. Une case grisée = débit au-delà des 70 %, pression aval hors plage du DN, ou vitesse &gt; 100 m/s (détail au survol de la case).</p>`;
+  h += `<p class="note">Chaque case : capacité utile (Nm³/h), puis charge par rapport à cette capacité et vitesse à la bride de sortie. Case grisée = débit au-delà de la capacité utile, pression hors plage ou vitesse au-delà de la limite du constructeur (détail au survol de la case).</p>`;
   out.innerHTML = h;
 }
 
@@ -379,25 +426,26 @@ function renderVerif(){
   else if (pAm <= pAv) h += verdict("v-bad", "Régulateur : données incohérentes", ["La pression amont doit être supérieure à la pression aval."]);
   else if (!(d>0) || isNaN(tC)) h += verdict("v-bad", "Régulateur : données invalides", ["Densité ou température invalide."]);
   else {
-    const ctx = {qn, pAv, pAm, c1:c1(d,tC)};
+    const ctx = {qn, pAv, pAm, d, tC};
     const r = analyseDN(reg, ver, dnObj, ctx);
-    const lignes = [`Pe/Pa = ${f2(r.ratio)} (régime ${r.regime}) · K = ${r.K} · Qmax ${f0(r.qmax)} Nm³/h · capacité utile (70 %) ${f0(r.qutile)} Nm³/h.`,
+    const lignes = [`Pe/Pa = ${f2(r.ratio)} (régime ${r.regime}) · ${reg.coef} = ${r.K} · correction ${f2(r.corr)} · Qmax ${f0(r.qmax)} Nm³/h · capacité utile ${f0(r.qutile)} Nm³/h.`,
                     `Charge : ${pct(qn/r.qmax)} du Qmax · vitesse bride de sortie ${f0(r.v)} m/s.`];
-    const amontA = verifAmont(reg, pAm);
-    const avalHors = !dnObj.aval || pAv < dnObj.aval[0] || pAv > dnObj.aval[1];
-    if (amontA.length) lignes.push("⚠ " + amontA.join(" ; ") + " (p. 9).");
-    if (!dnObj.aval) lignes.push("⚠ Plage de pression aval non précisée dans le manuel pour ce DN.");
-    else if (avalHors) lignes.push(`⚠ Pression aval hors plage du DN${dnObj.dn} (${fP(dnObj.aval[0])} à ${fP(dnObj.aval[1])}, p. 9).`);
-    if (r.v > 100) lignes.push("⚠ Vitesse > 100 m/s à la bride de sortie (p. 17).");
+    const press = verifPressions(reg, pAm, pAv);
+    if (press.length) lignes.push("⚠ " + press.join(" ; ") + ` (${reg.refs.amont}).`);
+    if (!dnObj.aval) lignes.push("⚠ Plage de pression aval non précisée dans la documentation pour ce DN.");
+    else if (!r.avalOk) lignes.push(`⚠ Pression aval hors plage du DN${dnObj.dn} (${fP(dnObj.aval[0])} à ${fP(dnObj.aval[1])}, ${reg.refs.aval}).`);
+    if (!r.vOk) lignes.push(`⚠ Vitesse > ${reg.vmax} m/s à la bride de sortie (${reg.refs.vitesse}).`);
+    reg.notes.forEach(n => lignes.push("ℹ " + n));
+    const reserves = press.length || !r.avalOk || !r.vOk;
 
     const titre = `Régulateur ${reg.nom} DN${dnObj.dn} (${ver.label})`;
     if (qn > r.qmax) h += verdict("v-bad", titre+" : SOUS-DIMENSIONNÉ", ["Capacité insuffisante : débit > Qmax calculé.", ...lignes]);
-    else if (qn > r.qutile) h += verdict("v-bad", titre+" : SOUS-DIMENSIONNÉ (précision)", ["Débit > 70 % du Qmax : la précision RG5 / SG10 n'est plus garantie (p. 11).", ...lignes]);
+    else if (qn > r.qutile) h += verdict("v-bad", titre+" : SOUS-DIMENSIONNÉ (précision)", [`Débit au-delà de la ${reg.chargeTxt} (${reg.refs.charge}).`, ...lignes]);
     else {
       const idx = reg.dns.indexOf(dnObj);
       const plusPetits = reg.dns.slice(0, idx).map(x => analyseDN(reg, ver, x, ctx)).filter(x => x.ok);
       if (plusPetits.length) h += verdict("v-warn", titre+" : SURDIMENSIONNÉ", [`Le DN${plusPetits[0].dn} de la même version suffit (capacité utile ${f0(plusPetits[0].qutile)} Nm³/h).`, ...lignes]);
-      else h += verdict((avalHors||amontA.length||r.v>100)?"v-warn":"v-ok", titre+((avalHors||amontA.length||r.v>100)?" : CAPACITÉ OK, RÉSERVES":" : BIEN DIMENSIONNÉ"), lignes);
+      else h += verdict(reserves?"v-warn":"v-ok", titre+(reserves?" : CAPACITÉ OK, RÉSERVES":" : BIEN DIMENSIONNÉ"), lignes);
     }
   }
   out.innerHTML = h;
