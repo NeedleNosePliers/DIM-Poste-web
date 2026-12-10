@@ -77,9 +77,9 @@
 <section class="tab on" id="tab-dim">
   <div class="card">
     <h2>Besoin client</h2>
-    <label>Appareils : puissance en kW (désignation facultative)</label>
+    <label>Puissances (kW)</label>
     <div id="d-app"></div>
-    <button class="btn" id="d-add">+ Ajouter un appareil</button>
+    <button class="btn" id="d-add">+ Ajouter une puissance</button>
     <div class="grid" style="margin-top:12px">
       <div><label>PCS (kWh/m³(n))</label><input id="d-pcs" type="number" step="0.01" value="10.7"></div>
       <div><label>Pression de service client (aval)</label>
@@ -107,9 +107,9 @@
 <section class="tab" id="tab-verif">
   <div class="card">
     <h2>Infos client</h2>
-    <label>Appareils : puissance en kW (désignation facultative)</label>
+    <label>Puissances (kW)</label>
     <div id="v-app"></div>
-    <button class="btn" id="v-add">+ Ajouter un appareil</button>
+    <button class="btn" id="v-add">+ Ajouter une puissance</button>
     <div class="grid" style="margin-top:12px">
       <div><label>PCS (kWh/m³(n))</label><input id="v-pcs" type="number" step="0.01" value="10.7"></div>
       <div><label>Pression de service client (aval)</label>
@@ -174,6 +174,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.1.6</b> : champ de désignation retiré, seules les puissances (kW) sont saisies.</li>
       <li><b>Ver.1.5</b> : champ puissance (kW) placé en premier dans chaque ligne d'appareil, désignation facultative en second ; Qmax des petits compteurs affiché avec une décimale (G1,6 = 2,5 m³/h) (corrige une saisie de la puissance dans le champ du nom, qui ne donnait aucun résultat).</li>
       <li><b>Ver.1.4</b> : champ « Appareil » sans l'exemple « (ex. chaudière) ».</li>
       <li><b>Ver.1.3</b> : titre « Alimentation du poste » sans la précision « (pour le régulateur) ».</li>
@@ -188,7 +189,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.1.5";
+const VERSION = "Ver.1.6";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
@@ -287,7 +288,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 // Listes d'appareils
 function addApp(box, name="", kw="", onch){
   const r = document.createElement("div"); r.className="row";
-  r.innerHTML = `<input class="k" type="number" step="any" inputmode="decimal" placeholder="Puissance kW" value="${kw}"><input class="n" placeholder="Désignation" value="${name}"><button class="btn x" title="Supprimer">✕</button>`;
+  r.innerHTML = `<input class="k" type="number" step="any" inputmode="decimal" placeholder="Puissance kW" value="${kw}"><button class="btn x" title="Supprimer">✕</button>`;
   r.querySelector("button").onclick = () => { r.remove(); onch(); };
   r.querySelectorAll("input").forEach(i => i.oninput = onch);
   box.appendChild(r);
