@@ -187,7 +187,7 @@
     <ul>
       <li><b>Compteur sous-dimensionné</b> : débit réel &gt; Qmax du calibre installé.</li>
       <li><b>Compteur surdimensionné</b> : un calibre plus petit couvre déjà le débit réel.</li>
-      <li><b>Régulateur sous-dimensionné</b> : débit &gt; capacité utile (70 % du Qmax pour le Direxi 4000, 70 % pour le RB 4000 (brochure), 60 % pour le RB 1800F, 100 % pour les autres), ou &gt; Qmax (capacité insuffisante).</li>
+      <li><b>Régulateur sous-dimensionné</b> : débit &gt; capacité utile (70 % du Qmax pour le Direxi 4000, 70 % pour le RB 4000 (coef. KG), 60 % pour le RB 1800F, 100 % pour les autres), ou &gt; Qmax (capacité insuffisante).</li>
       <li><b>Régulateur surdimensionné</b> : un DN plus petit de la même version suffit (pour les débits nominaux : un modèle plus petit de la même famille).</li>
     </ul>
     <p class="note">Ces deux règles de surdimensionnement sont des choix de l'outil (« le plus petit calibre qui suffit »), pas des seuils tirés d'une norme.</p>
@@ -195,6 +195,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.2.5</b> : références des documents (sources, pages, remarques) retirées des onglets Dimensionner et Vérifier, regroupées dans Références ; noms de modèles sans type de document (Direxi 4000 (coef. K), RB 4000 (coef. KG), Reduxi 4700, RB 4700).</li>
       <li><b>Ver.2.4</b> : Briffault remplacé par les notices Mesura : régulateurs B6, B10, B25, BCH30, C40, CCH50, C65, CCH80, C100 et batteries Bb40, Bb65, Bb100, BbCH50, BbCH80, BbCH130 (débits gaz naturel) ; pressions de sortie fixes contrôlées (21 / 27 / 50 / 300 mbar selon le modèle), y compris pour les batteries Emerson.</li>
       <li><b>Ver.2.3</b> : batteries Francel corrigées d'après la brochure Emerson D352681XFR2 (06/18) : BbCH130 = 120 m³/h(n) au lieu de 130, désignation BbCH80.</li>
       <li><b>Ver.2.2</b> : retrait du Francel REGAL 3 (régulateur de poste réseau, hors périmètre : pas de client ni de compteur).</li>
@@ -218,7 +219,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.2.4";
+const VERSION = "Ver.2.5";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
@@ -281,34 +282,34 @@ const K1all = (dns, v) => Object.fromEntries(dns.map(d=>[d,v]));
 
 const REGULATEURS = [
 /* ---------------- DRESSER ---------------- */
-{ id:"direxi4000", marque:"Dresser", nom:"Direxi 4000 (manuel)", type:"action directe", formule:"dresserK",
+{ id:"direxi4000", marque:"Dresser", nom:"Direxi 4000 (coef. K)", type:"action directe", formule:"dresserK",
   source:"Manuel Dresser Direxi 4000, réf. 3400992807 AG (fourni)", refs:"p. 9 (plages), p. 11 (K, formules, 70 %), p. 13 (ressorts DN 40 / 50), p. 17 (vitesse)",
-  charge:0.70, chargeTxt:"70 % du Qmax (précision RG5 / SG10, p. 11)", amont:[0.5,5], dpMin:null, vmax:100,
+  charge:0.70, chargeTxt:"70 % du Qmax (précision RG5 / SG10)", amont:[0.5,5], dpMin:null, vmax:100,
   notes:["Plage aval du DN 40 absente de la p. 9 : reprise du tableau des ressorts « DN 40 - DN 50 et DN 50/80 » (p. 13).",
-         "Le même appareil a des coefficients KG différents dans la brochure RB 4000 (voir « RB 4000 (brochure) »)."],
+         "Le même appareil a des coefficients KG différents dans la brochure RB 4000 (voir « RB 4000 (coef. KG) »)."],
   dns:[{dn:"25",sortie:25,aval:[0.018,2.5]},{dn:"40",sortie:40,aval:[0.010,2.1]},{dn:"50",sortie:50,aval:[0.010,2.1]},{dn:"50x80",sortie:80,aval:[0.010,2.1]},{dn:"80",sortie:80,aval:[0.017,2.1]}],
   versions:[
     {label:"Sans silencieux – sans VS", K:{"25":290,"40":900,"50":1480,"50x80":1800,"80":2900}},
     {label:"Sans silencieux – avec VS", K:{"25":275,"40":855,"50":1405,"50x80":1710,"80":2760}},
     {label:"Avec silencieux – sans VS", K:{"25":260,"40":810,"50":1345,"50x80":1635,"80":2610}},
     {label:"Avec silencieux – avec VS", K:{"25":250,"40":770,"50":1285,"50x80":1585,"80":2520}}]},
-{ id:"rb4000b", marque:"Dresser", nom:"RB 4000 (brochure)", type:"action directe", formule:"kg",
+{ id:"rb4000b", marque:"Dresser", nom:"RB 4000 (coef. KG)", type:"action directe", formule:"kg",
   source:"Brochure Dresser AGR RB4000 Brochure FR (dresserutility.com)", refs:"sections « Calcul de débit maximal », « Caractéristiques techniques » (pas de numéros de page)",
-  charge:0.70, chargeTxt:"70 % du Qmax (limite du manuel Direxi pour le même appareil ; voir note)", amont:[null,19], dpMin:null, vmax:100,
+  charge:0.70, chargeTxt:"70 % du Qmax", amont:[null,19], dpMin:null, vmax:100,
   notes:["La brochure ne cite pas de limite de charge, mais ses propres tableaux de débits maximaux (silencieux + SSV) valent environ 58 à 70 % du calcul KG (70 % à plus de 5 bar amont) : la limite de 70 % du manuel Direxi est donc appliquée.",
          "KG différents de ceux du manuel Direxi 4000 pour le même appareil : à confirmer auprès de Dresser.",
          "Pression amont : 19 bar dans la brochure, 0,5 à 5 bar dans le manuel Direxi pour le même appareil.",
          "Pression amont maxi 6 bar avec clapet SSV 8500 standard (16 bar en haut rendement, DN 25 à 50)."],
   dns:[{dn:"25",sortie:25,aval:[0.018,2.5]},{dn:"40",sortie:40,aval:[0.010,2.0]},{dn:"50",sortie:50,aval:[0.010,2.0]},{dn:"80",sortie:80,aval:[0.017,2.0]},{dn:"100",sortie:100,aval:[0.017,2.0]}],
   versions:[{label:"Base", K:{"25":450,"40":1200,"50":1900,"80":4000,"100":5100}}]},
-{ id:"reduxi4700", marque:"Dresser", nom:"Reduxi 4700 (brochure 3.25)", type:"piloté", formule:"kg",
+{ id:"reduxi4700", marque:"Dresser", nom:"Reduxi 4700", type:"piloté", formule:"kg",
   source:"Brochure Dresser Reduxi 4700, réf. 340-099-4045 (3.25) (fournie)", refs:"p. 1 (plages), p. 2 (KG, formules)",
   charge:1, chargeTxt:"100 % du Qmax (aucune limite de charge indiquée)", amont:[null,25], dpMin:0.5, vmax:null,
-  notes:["La brochure RB 4700 réf. 340-099-4041 (01.26) donne 4 500 / 8 000 en DN 80 / 100 (voir « RB 4700 (brochure 01.26) »)."],
+  notes:["La brochure RB 4700 réf. 340-099-4041 (01.26) donne 4 500 / 8 000 en DN 80 / 100 (voir « RB 4700 »)."],
   dns:["25","40","50","80","100"].map(d=>({dn:d,sortie:+d,aval:[0.005,13]})),
   versions:[{label:"Base", K:{"25":520,"40":1150,"50":2050,"80":4400,"100":7500}},
             {label:"Avec clapet de sécurité et silencieux", K:{"25":490,"40":1050,"50":1750,"80":3700,"100":6000}}]},
-{ id:"rb4700b", marque:"Dresser", nom:"RB 4700 (brochure 01.26)", type:"piloté", formule:"kg",
+{ id:"rb4700b", marque:"Dresser", nom:"RB 4700", type:"piloté", formule:"kg",
   source:"Brochure Dresser RB 4700, réf. 340-099-4041 (01.26) (dresserutility.com)", refs:"pas de numéros de page",
   charge:1, chargeTxt:"100 % du Qmax (aucune limite de charge indiquée)", amont:[null,25], dpMin:0.3, vmax:null,
   notes:["Formules non lisibles dans la copie consultée : formule KG des autres brochures Dresser appliquée."],
@@ -356,7 +357,7 @@ const REGULATEURS = [
                      [{f:0.95,l:"avec clapet (−5 %)"},{f:0.95,l:"avec silencieux (−5 %)"}])},
 { id:"reflux819", marque:"Pietro Fiorentini", nom:"Reflux 819", type:"piloté", formule:"cg",
   source:"Brochure Fiorentini Reflux 819 FRE rev D", refs:"p. 8 (plages), p. 12 / 14 / 16 (réductions), p. 25 (Cg, K1), p. 27 (formules)",
-  charge:1, chargeTxt:"100 % du Qmax (valeurs Cg ± 10 % selon la brochure)", amont:[0.8,100], dpMin:0.5, vmax:null, notes:[],
+  charge:1, chargeTxt:"100 % du Qmax", amont:[0.8,100], dpMin:0.5, vmax:null, notes:["Valeurs Cg ± 10 % selon la brochure."],
   dns:["25","50","80","100","150","200","250","300"].map(d=>({dn:d,sortie:+d,aval:[0.3,74]})),
   versions:variantes({label:"Base", K:{"25":575,"50":2220,"80":4937,"100":8000,"150":16607,"200":25933,"250":36525,"300":55000}, K1:106.78},
                      [{f:0.95,l:"avec clapet (−5 %)"},{f:0.95,l:"avec silencieux (−5 %)"},{f:0.95,l:"avec monitor intégré (−5 %)"}])},
@@ -476,15 +477,15 @@ const REGULATEURS = [
          "Débit des notices : CCH50 = 52 m³(n)/h, CCH80 = 85 m³(n)/h."],
   dns:[{dn:"—",sortie:null,aval:null}],
   versions:[
-    {label:"B6", pts:[{pAm:0,q:6,lib:"nominal notice"}], avalFix:[0.021,0.027,0.05], amin:0.3},
-    {label:"B10", pts:[{pAm:0,q:10,lib:"nominal notice"}], avalFix:[0.021,0.027], amin:0.5},
-    {label:"B25", pts:[{pAm:0,q:25,lib:"nominal notice"}], avalFix:[0.021,0.027], amin:0.5},
-    {label:"BCH30", pts:[{pAm:0,q:30,lib:"nominal notice"}], avalFix:[0.3], amin:0.8},
-    {label:"C40", pts:[{pAm:0,q:40,lib:"nominal notice"}], avalFix:[0.021,0.027], amin:0.8},
-    {label:"CCH50", pts:[{pAm:0,q:52,lib:"nominal notice"}], avalFix:[0.3], amin:0.8},
-    {label:"C65", pts:[{pAm:0,q:65,lib:"nominal notice"}], avalFix:[0.021,0.027], amin:0.8},
-    {label:"CCH80", pts:[{pAm:0,q:85,lib:"nominal notice"}], avalFix:[0.3], amin:0.8},
-    {label:"C100", pts:[{pAm:0,q:100,lib:"nominal notice"}], avalFix:[0.021,0.027], amin:0.8}]},
+    {label:"B6", pts:[{pAm:0,q:6,lib:"débit nominal"}], avalFix:[0.021,0.027,0.05], amin:0.3},
+    {label:"B10", pts:[{pAm:0,q:10,lib:"débit nominal"}], avalFix:[0.021,0.027], amin:0.5},
+    {label:"B25", pts:[{pAm:0,q:25,lib:"débit nominal"}], avalFix:[0.021,0.027], amin:0.5},
+    {label:"BCH30", pts:[{pAm:0,q:30,lib:"débit nominal"}], avalFix:[0.3], amin:0.8},
+    {label:"C40", pts:[{pAm:0,q:40,lib:"débit nominal"}], avalFix:[0.021,0.027], amin:0.8},
+    {label:"CCH50", pts:[{pAm:0,q:52,lib:"débit nominal"}], avalFix:[0.3], amin:0.8},
+    {label:"C65", pts:[{pAm:0,q:65,lib:"débit nominal"}], avalFix:[0.021,0.027], amin:0.8},
+    {label:"CCH80", pts:[{pAm:0,q:85,lib:"débit nominal"}], avalFix:[0.3], amin:0.8},
+    {label:"C100", pts:[{pAm:0,q:100,lib:"débit nominal"}], avalFix:[0.021,0.027], amin:0.8}]},
 { id:"mesurabb", marque:"Mesura", nom:"Batteries Bb / BbCH", type:"débit nominal", formule:"nominal",
   source:"Notice Mesura Batteries NF, 405.093.000-3 (Ed. 10/2021)", refs:"notice sans numérotation de page",
   charge:1, chargeTxt:"débit nominal constructeur (gaz naturel)", amont:[0.8,5], dpMin:null, vmax:null,
@@ -493,12 +494,12 @@ const REGULATEURS = [
          "Débits différents de la brochure Emerson pour les mêmes désignations (Emerson : Bb40 50, Bb65 75, Bb100 100, BbCH50 60, BbCH80 90, BbCH130 120 m³/h(n))."],
   dns:[{dn:"—",sortie:null,aval:null}],
   versions:[
-    {label:"Bb40", pts:[{pAm:0,q:40,lib:"nominal notice"}], avalFix:[0.021,0.027]},
-    {label:"BbCH50", pts:[{pAm:0,q:52,lib:"nominal notice"}], avalFix:[0.3]},
-    {label:"Bb65", pts:[{pAm:0,q:65,lib:"nominal notice"}], avalFix:[0.021,0.027]},
-    {label:"BbCH80", pts:[{pAm:0,q:85,lib:"nominal notice"}], avalFix:[0.3]},
-    {label:"Bb100", pts:[{pAm:0,q:100,lib:"nominal notice"}], avalFix:[0.021,0.027]},
-    {label:"BbCH130", pts:[{pAm:0,q:130,lib:"nominal notice"}], avalFix:[0.3]}]}
+    {label:"Bb40", pts:[{pAm:0,q:40,lib:"débit nominal"}], avalFix:[0.021,0.027]},
+    {label:"BbCH50", pts:[{pAm:0,q:52,lib:"débit nominal"}], avalFix:[0.3]},
+    {label:"Bb65", pts:[{pAm:0,q:65,lib:"débit nominal"}], avalFix:[0.021,0.027]},
+    {label:"BbCH80", pts:[{pAm:0,q:85,lib:"débit nominal"}], avalFix:[0.3]},
+    {label:"Bb100", pts:[{pAm:0,q:100,lib:"débit nominal"}], avalFix:[0.021,0.027]},
+    {label:"BbCH130", pts:[{pAm:0,q:130,lib:"débit nominal"}], avalFix:[0.3]}]}
 ];
 
 /* ====================== CALCULS ====================== */
@@ -630,7 +631,7 @@ function renderDim(){
         `<td class="${r.ok?'':'ko'}" title="${F.coef}${r.K!==undefined?'='+r.K:''} · Qmax ${f0(r.qmax)} Nm³/h · ${r.regime}${r.alertes.length?' · '+r.alertes.join(', '):''}">${f0(r.qutile)}<br><span style="font-size:11px">${r.qutile>0?pct(qn/r.qutile):"–"}${r.v!==null?' · '+f0(r.v)+' m/s':''}</span></td>`).join("")}
         <td>${best? `<span class="tag t-ok">${best.dn==="—"?"oui":"DN"+best.dn}</span>` : `<span class="tag t-bad">non</span>`}</td></tr>`;
     });
-    h += `</tbody></table></div>${reg.notes.length?`<p class="note">${reg.notes.join("<br>")}</p>`:""}<p class="note">Source : ${reg.source} — ${reg.refs}.</p></details>`;
+    h += `</tbody></table></div></details>`;
   });
   h += `<p class="note">Chaque case : capacité utile (Nm³/h), charge par rapport à cette capacité utile et vitesse à la bride de sortie. Case grisée = débit au-delà de la capacité utile, pression hors plage ou vitesse au-delà de la limite du constructeur (détail au survol). « — » = DN non disponible pour cette version.</p>`;
   out.innerHTML = h;
@@ -692,8 +693,6 @@ function renderVerif(){
     const lignes = [`${r.regime}${(reg.formule!=="nominal" && reg.formule!=="table")?` · ${F.coef} = ${r.K}${r.K1?` · K1/C1 = ${r.K1}`:""} · correction ${f2(r.corr)}`:""} · Qmax ${f0(r.qmax)} Nm³/h · capacité utile ${f0(r.qutile)} Nm³/h.`,
                     `Charge : ${r.qutile>0?pct(qn/r.qutile):"–"} de la capacité utile (${r.qmax>0?pct(qn/r.qmax):"–"} du Qmax)${r.v!==null?` · vitesse bride de sortie ${f0(r.v)} m/s`:""}.`];
     r.alertes.forEach(a => lignes.push("⚠ " + a + "."));
-    reg.notes.forEach(n => lignes.push("ℹ " + n));
-    lignes.push(`Source : ${reg.source} — ${reg.refs}.`);
     const reserves = !r.pressOk || !r.vOk;
     const titre = `${reg.marque} ${reg.nom}${dnObj.dn!=="—"?" DN"+dnObj.dn:""} (${ver.label})`;
     if (r.qmax<=0) h += verdict("v-bad", titre+" : HORS CONDITIONS", lignes);
