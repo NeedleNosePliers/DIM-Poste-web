@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIM-Poste web</title>
+<style>
+  :root{
+    --bg:#f3f5f8; --card:#fff; --ink:#1b2430; --muted:#5d6b7c; --line:#d9dfe7;
+    --accent:#1f4e78; --accent2:#e8a33d;
+    --ok:#1e7d46; --okbg:#e5f4ea; --warn:#9a5b00; --warnbg:#fff2d6; --bad:#b3261e; --badbg:#fde7e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{background:var(--accent);color:#fff;padding:12px 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:4px solid var(--accent2)}
+  header h1{font-size:18px;margin:0;letter-spacing:.3px}
+  header .ver{font-size:12px;opacity:.85}
+  nav{display:flex;gap:4px;padding:8px 8px 0;background:#e6ebf1;position:sticky;top:0;z-index:5;overflow-x:auto}
+  nav button{border:0;background:transparent;padding:10px 14px;font-size:14px;border-radius:8px 8px 0 0;color:var(--muted);cursor:pointer;white-space:nowrap;font-weight:600}
+  nav button.on{background:var(--bg);color:var(--accent)}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tab{display:none}.tab.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:600}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-size:15px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid #9fc0e0;border-color:#9fc0e0}
+  .pin{display:flex;gap:6px}.pin input{flex:1}.pin select{width:84px;flex:none}
+  .row{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+  .row input.n{flex:2}.row input.k{flex:1}
+  .btn{border:1px solid var(--accent);background:#fff;color:var(--accent);padding:8px 12px;border-radius:7px;font-weight:600;cursor:pointer;font-size:14px}
+  .btn.x{border-color:var(--line);color:var(--muted);padding:8px 10px}
+  .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);margin-top:8px}
+  .chk input{width:auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fafbfc}
+  .kpi .l{font-size:12px;color:var(--muted)}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600;background:#f6f8fa}
+  .scroll{overflow-x:auto}
+  tr.best td{background:var(--okbg);font-weight:700}
+  td.ko{color:#9aa5b1}
+  .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700}
+  .t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}
+  .verdict{border-radius:9px;padding:12px 14px;margin-bottom:10px;border:1px solid}
+  .verdict h3{margin:0 0 4px;font-size:15px}
+  .verdict p{margin:3px 0;font-size:13.5px}
+  .v-ok{background:var(--okbg);border-color:#b7dfc4;color:#14532d}
+  .v-warn{background:var(--warnbg);border-color:#f0d49a;color:#6b3f00}
+  .v-bad{background:var(--badbg);border-color:#f3b9b4;color:#7f1d17}
+  .v-na{background:#eef1f5;border-color:var(--line);color:var(--muted)}
+  .note{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+  .err{color:var(--bad);font-size:13px;margin-top:6px}
+  .ref h3{font-size:14px;margin:14px 0 4px;color:var(--ink)}
+  .ref p,.ref li{font-size:13.5px;line-height:1.5}
+  code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>DIM-Poste web</h1><span class="ver" id="ver"></span>
+</header>
+<nav>
+  <button class="on" data-tab="dim">Dimensionner</button>
+  <button data-tab="verif">Vérifier un poste</button>
+  <button data-tab="ref">Références</button>
+</nav>
+
+<main>
+<!-- ================= ONGLET 1 : DIMENSIONNER ================= -->
+<section class="tab on" id="tab-dim">
+  <div class="card">
+    <h2>Besoin client</h2>
+    <label>Appareils (puissance en kW)</label>
+    <div id="d-app"></div>
+    <button class="btn" id="d-add">+ Ajouter un appareil</button>
+    <div class="grid" style="margin-top:12px">
+      <div><label>PCS (kWh/m³(n))</label><input id="d-pcs" type="number" step="0.01" value="10.7"></div>
+      <div><label>Pression de service client (aval)</label>
+        <div class="pin"><input id="d-pav" type="number" step="any" placeholder="ex. 300"><select id="d-pav-u"><option value="mbar">mbar</option><option value="bar">bar</option></select></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Alimentation du poste</h2>
+    <div class="grid">
+      <div><label>Pression amont</label>
+        <div class="pin"><input id="d-pam" type="number" step="any" placeholder="ex. 4"><select id="d-pam-u"><option value="bar">bar</option><option value="mbar">mbar</option></select></div></div>
+      <div><label>Densité du gaz d</label><input id="d-d" type="number" step="0.01" value="0.6"></div>
+      <div><label>Température du gaz (°C)</label><input id="d-t" type="number" step="1" value="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Résultats</h2>
+    <div id="d-out"><p class="note">Saisir au moins une puissance et la pression aval.</p></div>
+  </div>
+</section>
+
+<!-- ================= ONGLET 2 : VERIFIER ================= -->
+<section class="tab" id="tab-verif">
+  <div class="card">
+    <h2>Infos client</h2>
+    <label>Appareils (puissance en kW)</label>
+    <div id="v-app"></div>
+    <button class="btn" id="v-add">+ Ajouter un appareil</button>
+    <div class="grid" style="margin-top:12px">
+      <div><label>PCS (kWh/m³(n))</label><input id="v-pcs" type="number" step="0.01" value="10.7"></div>
+      <div><label>Pression de service client (aval)</label>
+        <div class="pin"><input id="v-pav" type="number" step="any" placeholder="ex. 1"><select id="v-pav-u"><option value="mbar">mbar</option><option value="bar">bar</option></select></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Infos poste en place</h2>
+    <div class="grid">
+      <div><label>Pression amont</label>
+        <div class="pin"><input id="v-pam" type="number" step="any"><select id="v-pam-u"><option value="bar">bar</option><option value="mbar">mbar</option></select></div></div>
+      <div><label>Compteur installé</label><select id="v-g"></select></div>
+      <div><label>Régulateur</label><select id="v-reg"></select></div>
+      <div><label>Version du régulateur</label><select id="v-ver"></select></div>
+      <div><label>DN du régulateur</label><select id="v-dn"></select></div>
+      <div><label>Densité du gaz d</label><input id="v-d" type="number" step="0.01" value="0.6"></div>
+      <div><label>Température du gaz (°C)</label><input id="v-t" type="number" step="1" value="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Diagnostic</h2>
+    <div id="v-out"><p class="note">Renseigner les infos client et poste.</p></div>
+  </div>
+</section>
+
+<!-- ================= ONGLET 3 : REFERENCES ================= -->
+<section class="tab ref" id="tab-ref">
+  <div class="card">
+    <h2>Formules et sources</h2>
+    <h3>1. Débit à partir des puissances</h3>
+    <p><code>Q (Nm³/h) = ΣP (kW) / PCS (kWh/m³(n))</code><br>
+    <code>Q réel au compteur (m³/h) = ΣP / (PCS × P aval absolue)</code>, avec <code>P absolue = P relative + 1,013 bar</code>.<br>
+    Source : méthode du rapport BTS E7 « PDL Saint-Mandrier » (PCS retenu 10,7 kWh/m³(n) pour le gaz H). EDIPOST 2 V9.10 utilise une version simplifiée : <code>Nm³/h = kW / 10</code> (onglet « Outil de définition », cellule E22).</p>
+
+    <h3>2. Calibres de compteurs (Qmax normalisés)</h3>
+    <p>G16 à G1000 : OIML R 32 (tableau désignation G / Qmax). G1,6 à G10 : série des Qmax de l'OIML R 31 (compteurs à parois déformables) ; correspondances G4 = 6 m³/h (certificat LNE Gallus 2000) et G10 = 16 m³/h (fiche Fiorentini MM).<br>
+    Règle appliquée : le calibre retenu est le plus petit dont le Qmax est ≥ au débit réel au compteur. Le Qmin dépend de la dynamique propre à chaque modèle (de 1:20 à 1:200 selon les fiches) : il n'est pas calculé ici.</p>
+
+    <h3>3. Régulateur Dresser Direxi 4000</h3>
+    <p>Source : manuel Dresser « Direxi 4000 », réf. 3400992807 AG.</p>
+    <ul>
+      <li><b>p. 11, §2.10</b> : critique <code>Qmax = K × Pe / 2</code> ; non critique <code>Qmax = K × √(Pa × (Pe − Pa))</code> ; Pe et Pa en bar absolus ; Qmax en Nm³/h pour d = 0,6.<br>
+      Le manuel imprime « Pe/Pa > 2 » pour les deux régimes (coquille). L'appli applique la formule en racine sous 2 et K × Pe/2 à partir de 2 : les deux formules donnent K × Pa à Pe = 2 Pa.</li>
+      <li><b>p. 11, §2.11</b> : coefficients K par DN et par version.</li>
+      <li><b>p. 11, §2.12</b> : correction <code>C1 = √(0,6/d × 273/T)</code>, T en kelvins.</li>
+      <li><b>p. 11, nota</b> : pour tenir RG5 / SG10, le débit calculé est limité à <b>70 %</b>.</li>
+      <li><b>p. 9, §2.2</b> : pression d'entrée 0,5 à 5 bar ; pression de sortie 18 mbar–2,5 bar (DN25), 10 mbar–2,1 bar (DN50 et 50x80), 17 mbar–2,1 bar (DN80) ; DN40 non précisé.</li>
+      <li><b>p. 17, §6</b> : <code>V (m/s) = 354 × Q (Nm³/h) / (P absolue × DN² (mm))</code> ; 40 m/s recommandés à la prise d'impulsion ; jusqu'à 100 m/s à la bride de sortie du régulateur.</li>
+    </ul>
+
+    <h3>4. Règles de diagnostic de l'onglet « Vérifier »</h3>
+    <ul>
+      <li><b>Compteur sous-dimensionné</b> : débit réel &gt; Qmax du calibre installé.</li>
+      <li><b>Compteur surdimensionné</b> : un calibre plus petit couvre déjà le débit réel.</li>
+      <li><b>Régulateur sous-dimensionné</b> : débit &gt; 70 % du Qmax calculé (hors précision RG5/SG10), ou &gt; 100 % (capacité insuffisante).</li>
+      <li><b>Régulateur surdimensionné</b> : un DN plus petit de la même version tient le débit sous 70 %.</li>
+    </ul>
+    <p class="note">Ces deux règles de surdimensionnement sont des choix de l'outil (« le plus petit calibre qui suffit »), pas des seuils tirés d'une norme.</p>
+  </div>
+  <div class="card">
+    <h2>Historique des versions</h2>
+    <ul>
+      <li><b>Ver.1.3</b> : titre « Alimentation du poste » sans la précision « (pour le régulateur) ».</li>
+      <li><b>Ver.1.2</b> : une seule pression amont pour le régulateur ; tous les DN proposés (filtre et mentions d'homologation retirés) ; textes sans tutoiement ni vouvoiement.</li>
+      <li><b>Ver.1.1</b> : historique des versions ajouté ; version affichée dans l'en-tête et le pied de page.</li>
+      <li><b>Ver.1.0</b> : première version (dimensionnement compteur et régulateur Direxi 4000, vérification d'un poste, références).</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>DIM-Poste web <span id="ver2"></span> — outil d'aide, à confronter aux prescriptions GRDF en vigueur.</footer>
+
+<script id="calc">
+/* ===================== DONNEES & CALCULS (purs) ===================== */
+const VERSION = "Ver.1.3";
+const PATM = 1.013;
+
+// Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
+const COMPTEURS = [
+  {g:"G1,6",qmax:2.5},{g:"G2,5",qmax:4},{g:"G4",qmax:6},{g:"G6",qmax:10},{g:"G10",qmax:16},
+  {g:"G16",qmax:25},{g:"G25",qmax:40},{g:"G40",qmax:65},{g:"G65",qmax:100},{g:"G100",qmax:160},
+  {g:"G160",qmax:250},{g:"G250",qmax:400},{g:"G400",qmax:650},{g:"G650",qmax:1000},{g:"G1000",qmax:1600}
+];
+
+// Régulateurs : structure prévue pour ajouter d'autres fabricants (formule "kpe2" = Dresser)
+const REGULATEURS = [{
+  id:"direxi4000", nom:"Dresser Direxi 4000", source:"Manuel Dresser 3400992807 AG",
+  formule:"kpe2", charge:0.70, amont:[0.5,5],
+  dns:[
+    {dn:"25",   sortie:25, aval:[0.018,2.5]},
+    {dn:"40",   sortie:40, aval:null},
+    {dn:"50",   sortie:50, aval:[0.010,2.1]},
+    {dn:"50x80",sortie:80, aval:[0.010,2.1]},
+    {dn:"80",   sortie:80, aval:[0.017,2.1]}
+  ],
+  versions:[
+    {code:"4010-20-30 (40)", label:"Sans silencieux – sans VS", K:{"25":290,"40":900,"50":1480,"50x80":1800,"80":2900}},
+    {code:"4011/12-21/22-31/32 (41/42)", label:"Sans silencieux – avec VS", K:{"25":275,"40":855,"50":1405,"50x80":1710,"80":2760}},
+    {code:"4010-20-30 (40) S", label:"Avec silencieux – sans VS", K:{"25":260,"40":810,"50":1345,"50x80":1635,"80":2610}},
+    {code:"4011/12-21/22-31/32 (41/42) S", label:"Avec silencieux – avec VS", K:{"25":250,"40":770,"50":1285,"50x80":1585,"80":2520}}
+  ]
+}];
+
+function toBar(v,u){ if(v===""||v===null||isNaN(v)) return NaN; return u==="mbar"? v/1000 : v; }
+function abs(pRel){ return pRel + PATM; }
+
+function debits(sumKW, pcs, pAvalRel){
+  const qn = sumKW / pcs;                    // Nm3/h
+  const qr = qn / abs(pAvalRel);             // m3/h réel au compteur
+  return {qn, qr};
+}
+
+function choixCompteur(qr){
+  const c = COMPTEURS.find(x => x.qmax >= qr);
+  return c ? {...c, taux: qr/c.qmax} : null;
+}
+
+function c1(d, tC){ return Math.sqrt((0.6/d) * (273/(273+tC))); }
+
+// Capacité régulateur, formule Dresser (p.11)
+function capaKpe2(K, peAbs, paAbs){
+  const r = peAbs/paAbs;
+  if (r >= 2) return {q: K*peAbs/2, regime:"critique", r};
+  return {q: K*Math.sqrt(paAbs*(peAbs-paAbs)), regime:"non critique", r};
+}
+
+function vitesse(qn, pAbs, dnmm){ return 354*qn/(pAbs*dnmm*dnmm); }
+
+// Analyse d'un DN donné pour une version donnée
+function analyseDN(reg, ver, dnObj, ctx){
+  const K = ver.K[dnObj.dn];
+  const peAbs = abs(ctx.pAm), paAbs = abs(ctx.pAv);
+  const cap = capaKpe2(K, peAbs, paAbs);
+  const qmax = cap.q * ctx.c1;
+  const qutile = qmax * reg.charge;
+  const alertes = [];
+  if (dnObj.aval){ if (ctx.pAv < dnObj.aval[0] || ctx.pAv > dnObj.aval[1]) alertes.push("pression aval hors plage du DN"); }
+  else alertes.push("plage aval non précisée pour ce DN");
+  const v = vitesse(ctx.qn, paAbs, dnObj.sortie);
+  if (v > 100) alertes.push("vitesse > 100 m/s à la bride de sortie");
+  const tauxQmax = ctx.qn / qmax;
+  const ok = ctx.qn <= qutile && dnObj.aval && ctx.pAv >= dnObj.aval[0] && ctx.pAv <= dnObj.aval[1] && v <= 100;
+  return {dn:dnObj.dn, K, regime:cap.regime, ratio:cap.r, qmax, qutile, tauxQmax, v, ok, alertes};
+}
+
+function verifAmont(reg, pAm){
+  const a = [];
+  if (!isNaN(pAm) && (pAm < reg.amont[0] || pAm > reg.amont[1])) a.push(`pression amont hors plage ${reg.amont[0]}–${reg.amont[1]} bar`);
+  return a;
+}
+</script>
+
+<script>
+/* ===================== INTERFACE ===================== */
+document.getElementById("ver").textContent = VERSION;
+document.getElementById("ver2").textContent = VERSION;
+const $ = id => document.getElementById(id);
+const f0 = n => isFinite(n) ? n.toLocaleString("fr-FR",{maximumFractionDigits:0}) : "–";
+const f1 = n => isFinite(n) ? n.toLocaleString("fr-FR",{maximumFractionDigits:1}) : "–";
+const f2 = n => isFinite(n) ? n.toLocaleString("fr-FR",{maximumFractionDigits:2}) : "–";
+const pct = n => isFinite(n) ? (n*100).toLocaleString("fr-FR",{maximumFractionDigits:0})+" %" : "–";
+const fP = b => b < 1 ? f0(b*1000)+" mbar" : f2(b)+" bar";
+
+// Onglets
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $("tab-"+b.dataset.tab).classList.add("on");
+});
+
+// Listes d'appareils
+function addApp(box, name="", kw="", onch){
+  const r = document.createElement("div"); r.className="row";
+  r.innerHTML = `<input class="n" placeholder="Appareil (ex. chaudière)" value="${name}"><input class="k" type="number" step="any" placeholder="kW" value="${kw}"><button class="btn x" title="Supprimer">✕</button>`;
+  r.querySelector("button").onclick = () => { r.remove(); onch(); };
+  r.querySelectorAll("input").forEach(i => i.oninput = onch);
+  box.appendChild(r);
+}
+function sumKW(box){ let s=0, n=0; box.querySelectorAll(".row input.k").forEach(i => { const v=parseFloat(i.value); if(!isNaN(v)){s+=v;n++;} }); return n? s : NaN; }
+
+/* ---------- Onglet Dimensionner ---------- */
+function renderDim(){
+  const out = $("d-out");
+  const kw = sumKW($("d-app")), pcs = parseFloat($("d-pcs").value);
+  const pAv = toBar(parseFloat($("d-pav").value), $("d-pav-u").value);
+  const pAm = toBar(parseFloat($("d-pam").value), $("d-pam-u").value);
+  const d = parseFloat($("d-d").value), tC = parseFloat($("d-t").value);
+  if (!(kw>0) || !(pcs>0) || isNaN(pAv)) { out.innerHTML = `<p class="note">Saisir au moins une puissance, le PCS et la pression aval.</p>`; return; }
+
+  const {qn, qr} = debits(kw, pcs, pAv);
+  const cpt = choixCompteur(qr);
+  let h = `<div class="kpis">
+    <div class="kpi"><div class="l">Puissance totale</div><div class="v">${f1(kw)} kW</div></div>
+    <div class="kpi"><div class="l">Débit normal</div><div class="v">${f1(qn)} Nm³/h</div><div class="s">ΣP / PCS</div></div>
+    <div class="kpi"><div class="l">Débit réel au compteur</div><div class="v">${f1(qr)} m³/h</div><div class="s">à ${fP(pAv)} (${f2(abs(pAv))} bar abs)</div></div>
+    <div class="kpi"><div class="l">Compteur mini</div><div class="v">${cpt? cpt.g : "> G1000"}</div><div class="s">${cpt? `Qmax ${f0(cpt.qmax)} m³/h · charge ${pct(cpt.taux)}` : "hors gamme de l'outil"}</div></div>
+  </div>`;
+
+  // Régulateur
+  if (isNaN(pAm)) { h += `<p class="note" style="margin-top:12px">Saisir la pression amont pour calculer le régulateur.</p>`; out.innerHTML = h; return; }
+  if (pAm <= pAv) { h += `<p class="err">La pression amont doit être supérieure à la pression aval.</p>`; out.innerHTML = h; return; }
+  if (!(d>0) || isNaN(tC)) { h += `<p class="err">Densité ou température invalide.</p>`; out.innerHTML = h; return; }
+
+  const reg = REGULATEURS[0];
+  const ctx = {qn, pAv, pAm, c1:c1(d,tC)};
+  const amontA = verifAmont(reg, pAm);
+  const dns = reg.dns;
+  const r0 = analyseDN(reg, reg.versions[0], dns[0], ctx);
+
+  h += `<h2 style="margin-top:16px">Régulateur — ${reg.nom}</h2>
+  <p class="note" style="margin-top:0">Pe/Pa = ${f2(r0.ratio)} → régime <b>${r0.regime}</b> · C1 = ${f2(ctx.c1)} · capacité utile = 70 % du Qmax (précision RG5 / SG10).</p>`;
+  if (amontA.length) h += `<p class="err">⚠ ${amontA.join(" ; ")} (plage d'entrée de l'appareil, p. 9).</p>`;
+
+  h += `<div class="scroll"><table><thead><tr><th>Version</th>${dns.map(x=>`<th>DN${x.dn}</th>`).join("")}<th>DN conseillé</th></tr></thead><tbody>`;
+  reg.versions.forEach(ver => {
+    const res = dns.map(x => analyseDN(reg, ver, x, ctx));
+    const best = res.find(r => r.ok);
+    h += `<tr><td>${ver.label}</td>${res.map(r => `<td class="${r.ok?'':'ko'}" title="K=${r.K} · Qmax ${f0(r.qmax)} Nm³/h · ${r.alertes.join(', ')}">${f0(r.qutile)}<br><span style="font-size:11px">${pct(ctx.qn/r.qutile)} · ${f0(r.v)} m/s</span></td>`).join("")}
+      <td>${best? `<span class="tag t-ok">DN${best.dn}</span>` : `<span class="tag t-bad">aucun</span>`}</td></tr>`;
+  });
+  h += `</tbody></table></div>
+  <p class="note">Chaque case : capacité utile à 70 % (Nm³/h), puis charge du régulateur par rapport à cette capacité et vitesse à la bride de sortie. Une case grisée = débit au-delà des 70 %, pression aval hors plage du DN, ou vitesse &gt; 100 m/s (détail au survol de la case).</p>`;
+  out.innerHTML = h;
+}
+
+/* ---------- Onglet Vérifier ---------- */
+function fillSelects(){
+  $("v-g").innerHTML = COMPTEURS.map(c => `<option value="${c.g}">${c.g} (Qmax ${c.qmax} m³/h)</option>`).join("");
+  $("v-reg").innerHTML = REGULATEURS.map((r,i) => `<option value="${i}">${r.nom}</option>`).join("");
+  fillReg();
+}
+function fillReg(){
+  const reg = REGULATEURS[+$("v-reg").value];
+  $("v-ver").innerHTML = reg.versions.map((v,i) => `<option value="${i}">${v.label}</option>`).join("");
+  $("v-dn").innerHTML = reg.dns.map((d,i) => `<option value="${i}">DN${d.dn}</option>`).join("");
+}
+function verdict(cls, titre, lignes){ return `<div class="verdict ${cls}"><h3>${titre}</h3>${lignes.map(l=>`<p>${l}</p>`).join("")}</div>`; }
+
+function renderVerif(){
+  const out = $("v-out");
+  const kw = sumKW($("v-app")), pcs = parseFloat($("v-pcs").value);
+  const pAv = toBar(parseFloat($("v-pav").value), $("v-pav-u").value);
+  if (!(kw>0) || !(pcs>0) || isNaN(pAv)) { out.innerHTML = `<p class="note">Saisir au moins une puissance, le PCS et la pression aval.</p>`; return; }
+  const {qn, qr} = debits(kw, pcs, pAv);
+  let h = `<div class="kpis" style="margin-bottom:12px">
+    <div class="kpi"><div class="l">Débit normal</div><div class="v">${f1(qn)} Nm³/h</div></div>
+    <div class="kpi"><div class="l">Débit réel au compteur</div><div class="v">${f1(qr)} m³/h</div><div class="s">à ${fP(pAv)}</div></div></div>`;
+
+  // Compteur
+  const gi = COMPTEURS.findIndex(c => c.g === $("v-g").value);
+  const c = COMPTEURS[gi], mini = choixCompteur(qr), taux = qr/c.qmax;
+  if (qr > c.qmax) h += verdict("v-bad", `Compteur ${c.g} : SOUS-DIMENSIONNÉ`, [`Débit réel ${f1(qr)} m³/h > Qmax ${f0(c.qmax)} m³/h (charge ${pct(taux)}).`, mini? `Calibre minimal nécessaire : <b>${mini.g}</b> (Qmax ${f0(mini.qmax)} m³/h).` : `Besoin au-delà de G1000.`]);
+  else if (gi>0 && COMPTEURS[gi-1].qmax >= qr) h += verdict("v-warn", `Compteur ${c.g} : SURDIMENSIONNÉ`, [`Charge ${pct(taux)} du Qmax (${f0(c.qmax)} m³/h).`, `Le calibre <b>${mini.g}</b> suffit (Qmax ${f0(mini.qmax)} m³/h, charge ${pct(mini.taux)}).`, `Vérifier aussi le Qmin du modèle installé par rapport au plus petit débit du client.`]);
+  else h += verdict("v-ok", `Compteur ${c.g} : BIEN DIMENSIONNÉ`, [`Charge ${pct(taux)} du Qmax (${f0(c.qmax)} m³/h). C'est le plus petit calibre qui couvre le besoin.`]);
+
+  // Régulateur
+  const pAm = toBar(parseFloat($("v-pam").value), $("v-pam-u").value);
+  const d = parseFloat($("v-d").value), tC = parseFloat($("v-t").value);
+  const reg = REGULATEURS[+$("v-reg").value], ver = reg.versions[+$("v-ver").value], dnObj = reg.dns[+$("v-dn").value];
+  if (isNaN(pAm)) h += verdict("v-na", "Régulateur : non évalué", ["Saisir la pression amont."]);
+  else if (pAm <= pAv) h += verdict("v-bad", "Régulateur : données incohérentes", ["La pression amont doit être supérieure à la pression aval."]);
+  else if (!(d>0) || isNaN(tC)) h += verdict("v-bad", "Régulateur : données invalides", ["Densité ou température invalide."]);
+  else {
+    const ctx = {qn, pAv, pAm, c1:c1(d,tC)};
+    const r = analyseDN(reg, ver, dnObj, ctx);
+    const lignes = [`Pe/Pa = ${f2(r.ratio)} (régime ${r.regime}) · K = ${r.K} · Qmax ${f0(r.qmax)} Nm³/h · capacité utile (70 %) ${f0(r.qutile)} Nm³/h.`,
+                    `Charge : ${pct(qn/r.qmax)} du Qmax · vitesse bride de sortie ${f0(r.v)} m/s.`];
+    const amontA = verifAmont(reg, pAm);
+    const avalHors = !dnObj.aval || pAv < dnObj.aval[0] || pAv > dnObj.aval[1];
+    if (amontA.length) lignes.push("⚠ " + amontA.join(" ; ") + " (p. 9).");
+    if (!dnObj.aval) lignes.push("⚠ Plage de pression aval non précisée dans le manuel pour ce DN.");
+    else if (avalHors) lignes.push(`⚠ Pression aval hors plage du DN${dnObj.dn} (${fP(dnObj.aval[0])} à ${fP(dnObj.aval[1])}, p. 9).`);
+    if (r.v > 100) lignes.push("⚠ Vitesse > 100 m/s à la bride de sortie (p. 17).");
+
+    const titre = `Régulateur ${reg.nom} DN${dnObj.dn} (${ver.label})`;
+    if (qn > r.qmax) h += verdict("v-bad", titre+" : SOUS-DIMENSIONNÉ", ["Capacité insuffisante : débit > Qmax calculé.", ...lignes]);
+    else if (qn > r.qutile) h += verdict("v-bad", titre+" : SOUS-DIMENSIONNÉ (précision)", ["Débit > 70 % du Qmax : la précision RG5 / SG10 n'est plus garantie (p. 11).", ...lignes]);
+    else {
+      const idx = reg.dns.indexOf(dnObj);
+      const plusPetits = reg.dns.slice(0, idx).map(x => analyseDN(reg, ver, x, ctx)).filter(x => x.ok);
+      if (plusPetits.length) h += verdict("v-warn", titre+" : SURDIMENSIONNÉ", [`Le DN${plusPetits[0].dn} de la même version suffit (capacité utile ${f0(plusPetits[0].qutile)} Nm³/h).`, ...lignes]);
+      else h += verdict((avalHors||amontA.length||r.v>100)?"v-warn":"v-ok", titre+((avalHors||amontA.length||r.v>100)?" : CAPACITÉ OK, RÉSERVES":" : BIEN DIMENSIONNÉ"), lignes);
+    }
+  }
+  out.innerHTML = h;
+}
+
+/* ---------- Initialisation ---------- */
+fillSelects();
+addApp($("d-app"), "", "", renderDim);
+addApp($("v-app"), "", "", renderVerif);
+$("d-add").onclick = () => addApp($("d-app"), "", "", renderDim);
+$("v-add").onclick = () => addApp($("v-app"), "", "", renderVerif);
+["d-pcs","d-pav","d-pav-u","d-pam","d-pam-u","d-d","d-t"].forEach(id => { $(id).addEventListener("input", renderDim); $(id).addEventListener("change", renderDim); });
+["v-pcs","v-pav","v-pav-u","v-pam","v-pam-u","v-d","v-t","v-g","v-ver","v-dn"].forEach(id => { $(id).addEventListener("input", renderVerif); $(id).addEventListener("change", renderVerif); });
+$("v-reg").addEventListener("change", () => { fillReg(); renderVerif(); });
+</script>
+</body>
+</html>
