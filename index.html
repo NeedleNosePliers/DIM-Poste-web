@@ -152,7 +152,7 @@
     Source : méthode du rapport BTS E7 « PDL Saint-Mandrier » (PCS retenu 10,7 kWh/m³(n) pour le gaz H ; document personnel, pas de lien). EDIPOST 2 V9.10 utilise une version simplifiée : <code>Nm³/h = kW / 10</code> (onglet « Outil de définition », cellule E22 ; outil interne GRDF, pas de lien).</p>
 
     <h3>2. Calibres de compteurs (Qmax normalisés)</h3>
-    <p>G16 à G1000 : <a href="https://www.oiml.org/en/files/pdf_r/r032-e89.pdf" target="_blank" rel="noopener">OIML R 32 (1989)</a>, tableau désignation G / Qmax. G1,6 à G10 : série des Qmax de l'<a href="https://www.oiml.org/en/files/pdf_r/r031-e95.pdf" target="_blank" rel="noopener">OIML R 31 (1995)</a> (compteurs à parois déformables) ; correspondances G1,6 = 2,5 m³/h et G2,5 = 4 m³/h (<a href="https://www.lne.fr/sites/default/files/metrologie_legale/certificats_2005/0790.pdf" target="_blank" rel="noopener">certificat LNE Gallus 2002</a>), G4 = 6 m³/h (<a href="https://www.lne.fr/sites/default/files/metrologie_legale/certificats_2005/0789.pdf" target="_blank" rel="noopener">certificat LNE Gallus 2000</a>), G10 = 16 m³/h (<a href="https://fiorentini.com/wp-content/uploads/2024/08/mm_flyer_FRE_revD.pdf" target="_blank" rel="noopener">flyer Fiorentini MM rev D</a>) ; G6 = 10 m³/h déduit de la série R 31.<br>
+    <p>G16 à G1000 : <a href="https://www.oiml.org/en/files/pdf_r/r032-e89.pdf" target="_blank" rel="noopener">OIML R 32 (1989)</a>, tableau désignation G / Qmax. G1,6 à G10 : série des Qmax de l'<a href="https://www.oiml.org/en/files/pdf_r/r031-e95.pdf" target="_blank" rel="noopener">OIML R 31 (1995)</a> (compteurs à parois déformables) ; correspondances G1,6 = 2,5 m³/h et G2,5 = 4 m³/h (<a href="https://www.lne.fr/sites/default/files/metrologie_legale/certificats_2005/0790.pdf" target="_blank" rel="noopener">certificat LNE Gallus 2002</a>), G4 = 6 m³/h (<a href="https://www.lne.fr/sites/default/files/metrologie_legale/certificats_2005/0789.pdf" target="_blank" rel="noopener">certificat LNE Gallus 2000</a>), G10 = 16 m³/h (<a href="https://fiorentini.com/wp-content/uploads/2024/08/mm_flyer_FRE_revD.pdf" target="_blank" rel="noopener">flyer Fiorentini MM rev D</a>), G6 = 10 m³/h (<a href="https://fiorentini.com/wp-content/uploads/2024/09/rs24_flyer_FRE_revA.pdf" target="_blank" rel="noopener">flyer Fiorentini RS/2,4 rev A</a> ; valeur confirmée par un technicien GRDF).<br>
     Règle appliquée : le calibre retenu est le plus petit dont le Qmax est ≥ au débit réel au compteur. Le Qmin dépend de la dynamique propre à chaque modèle (de 1:20 à 1:200 selon les fiches) : il n'est pas calculé ici.</p>
 
     <h3>3. Formules de régulateurs</h3>
@@ -206,6 +206,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.2.7</b> : Références : G6 = 10 m³/h sourcé (flyer Fiorentini RS/2,4) au lieu de « déduit de la série R 31 ».</li>
       <li><b>Ver.2.6</b> : onglet Références : liens vers chaque document consulté (régulateurs intégrés et non intégrés, OIML, certificats LNE, flyer Fiorentini MM, bulletin Tartarini BM6X), liste des documents fournis ; correspondances G1,6 = 2,5 et G2,5 = 4 m³/h confirmées par un certificat LNE.</li>
       <li><b>Ver.2.5</b> : références des documents (sources, pages, remarques) retirées des onglets Dimensionner et Vérifier, regroupées dans Références ; noms de modèles sans type de document (Direxi 4000 (coef. K), RB 4000 (coef. KG), Reduxi 4700, RB 4700).</li>
       <li><b>Ver.2.4</b> : Briffault remplacé par les notices Mesura : régulateurs B6, B10, B25, BCH30, C40, CCH50, C65, CCH80, C100 et batteries Bb40, Bb65, Bb100, BbCH50, BbCH80, BbCH130 (débits gaz naturel) ; pressions de sortie fixes contrôlées (21 / 27 / 50 / 300 mbar selon le modèle), y compris pour les batteries Emerson.</li>
@@ -231,7 +232,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.2.6";
+const VERSION = "Ver.2.7";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
