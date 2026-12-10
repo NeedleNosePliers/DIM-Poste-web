@@ -28,7 +28,7 @@
   input:focus,select:focus{outline:2px solid #9fc0e0;border-color:#9fc0e0}
   .pin{display:flex;gap:6px}.pin input{flex:1}.pin select{width:84px;flex:none}
   .row{display:flex;gap:6px;margin-bottom:6px;align-items:center}
-  .row input.n{flex:2}.row input.k{flex:1}
+  .row input.k{flex:1}.row input.n{flex:2}
   .btn{border:1px solid var(--accent);background:#fff;color:var(--accent);padding:8px 12px;border-radius:7px;font-weight:600;cursor:pointer;font-size:14px}
   .btn.x{border-color:var(--line);color:var(--muted);padding:8px 10px}
   .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);margin-top:8px}
@@ -77,7 +77,7 @@
 <section class="tab on" id="tab-dim">
   <div class="card">
     <h2>Besoin client</h2>
-    <label>Appareils (puissance en kW)</label>
+    <label>Appareils : puissance en kW (désignation facultative)</label>
     <div id="d-app"></div>
     <button class="btn" id="d-add">+ Ajouter un appareil</button>
     <div class="grid" style="margin-top:12px">
@@ -99,7 +99,7 @@
 
   <div class="card">
     <h2>Résultats</h2>
-    <div id="d-out"><p class="note">Saisir au moins une puissance et la pression aval.</p></div>
+    <div id="d-out"><p class="note">Saisir au moins une puissance (kW) et la pression aval.</p></div>
   </div>
 </section>
 
@@ -107,7 +107,7 @@
 <section class="tab" id="tab-verif">
   <div class="card">
     <h2>Infos client</h2>
-    <label>Appareils (puissance en kW)</label>
+    <label>Appareils : puissance en kW (désignation facultative)</label>
     <div id="v-app"></div>
     <button class="btn" id="v-add">+ Ajouter un appareil</button>
     <div class="grid" style="margin-top:12px">
@@ -174,6 +174,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.1.5</b> : champ puissance (kW) placé en premier dans chaque ligne d'appareil, désignation facultative en second ; Qmax des petits compteurs affiché avec une décimale (G1,6 = 2,5 m³/h) (corrige une saisie de la puissance dans le champ du nom, qui ne donnait aucun résultat).</li>
       <li><b>Ver.1.4</b> : champ « Appareil » sans l'exemple « (ex. chaudière) ».</li>
       <li><b>Ver.1.3</b> : titre « Alimentation du poste » sans la précision « (pour le régulateur) ».</li>
       <li><b>Ver.1.2</b> : une seule pression amont pour le régulateur ; tous les DN proposés (filtre et mentions d'homologation retirés) ; textes sans tutoiement ni vouvoiement.</li>
@@ -187,7 +188,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.1.4";
+const VERSION = "Ver.1.5";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
@@ -286,7 +287,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 // Listes d'appareils
 function addApp(box, name="", kw="", onch){
   const r = document.createElement("div"); r.className="row";
-  r.innerHTML = `<input class="n" placeholder="Appareil" value="${name}"><input class="k" type="number" step="any" placeholder="kW" value="${kw}"><button class="btn x" title="Supprimer">✕</button>`;
+  r.innerHTML = `<input class="k" type="number" step="any" inputmode="decimal" placeholder="Puissance kW" value="${kw}"><input class="n" placeholder="Désignation" value="${name}"><button class="btn x" title="Supprimer">✕</button>`;
   r.querySelector("button").onclick = () => { r.remove(); onch(); };
   r.querySelectorAll("input").forEach(i => i.oninput = onch);
   box.appendChild(r);
@@ -300,7 +301,7 @@ function renderDim(){
   const pAv = toBar(parseFloat($("d-pav").value), $("d-pav-u").value);
   const pAm = toBar(parseFloat($("d-pam").value), $("d-pam-u").value);
   const d = parseFloat($("d-d").value), tC = parseFloat($("d-t").value);
-  if (!(kw>0) || !(pcs>0) || isNaN(pAv)) { out.innerHTML = `<p class="note">Saisir au moins une puissance, le PCS et la pression aval.</p>`; return; }
+  if (!(kw>0) || !(pcs>0) || isNaN(pAv)) { out.innerHTML = `<p class="note">Saisir au moins une puissance (kW), le PCS et la pression aval.</p>`; return; }
 
   const {qn, qr} = debits(kw, pcs, pAv);
   const cpt = choixCompteur(qr);
@@ -308,7 +309,7 @@ function renderDim(){
     <div class="kpi"><div class="l">Puissance totale</div><div class="v">${f1(kw)} kW</div></div>
     <div class="kpi"><div class="l">Débit normal</div><div class="v">${f1(qn)} Nm³/h</div><div class="s">ΣP / PCS</div></div>
     <div class="kpi"><div class="l">Débit réel au compteur</div><div class="v">${f1(qr)} m³/h</div><div class="s">à ${fP(pAv)} (${f2(abs(pAv))} bar abs)</div></div>
-    <div class="kpi"><div class="l">Compteur mini</div><div class="v">${cpt? cpt.g : "> G1000"}</div><div class="s">${cpt? `Qmax ${f0(cpt.qmax)} m³/h · charge ${pct(cpt.taux)}` : "hors gamme de l'outil"}</div></div>
+    <div class="kpi"><div class="l">Compteur mini</div><div class="v">${cpt? cpt.g : "> G1000"}</div><div class="s">${cpt? `Qmax ${f1(cpt.qmax)} m³/h · charge ${pct(cpt.taux)}` : "hors gamme de l'outil"}</div></div>
   </div>`;
 
   // Régulateur
@@ -355,7 +356,7 @@ function renderVerif(){
   const out = $("v-out");
   const kw = sumKW($("v-app")), pcs = parseFloat($("v-pcs").value);
   const pAv = toBar(parseFloat($("v-pav").value), $("v-pav-u").value);
-  if (!(kw>0) || !(pcs>0) || isNaN(pAv)) { out.innerHTML = `<p class="note">Saisir au moins une puissance, le PCS et la pression aval.</p>`; return; }
+  if (!(kw>0) || !(pcs>0) || isNaN(pAv)) { out.innerHTML = `<p class="note">Saisir au moins une puissance (kW), le PCS et la pression aval.</p>`; return; }
   const {qn, qr} = debits(kw, pcs, pAv);
   let h = `<div class="kpis" style="margin-bottom:12px">
     <div class="kpi"><div class="l">Débit normal</div><div class="v">${f1(qn)} Nm³/h</div></div>
@@ -364,9 +365,9 @@ function renderVerif(){
   // Compteur
   const gi = COMPTEURS.findIndex(c => c.g === $("v-g").value);
   const c = COMPTEURS[gi], mini = choixCompteur(qr), taux = qr/c.qmax;
-  if (qr > c.qmax) h += verdict("v-bad", `Compteur ${c.g} : SOUS-DIMENSIONNÉ`, [`Débit réel ${f1(qr)} m³/h > Qmax ${f0(c.qmax)} m³/h (charge ${pct(taux)}).`, mini? `Calibre minimal nécessaire : <b>${mini.g}</b> (Qmax ${f0(mini.qmax)} m³/h).` : `Besoin au-delà de G1000.`]);
-  else if (gi>0 && COMPTEURS[gi-1].qmax >= qr) h += verdict("v-warn", `Compteur ${c.g} : SURDIMENSIONNÉ`, [`Charge ${pct(taux)} du Qmax (${f0(c.qmax)} m³/h).`, `Le calibre <b>${mini.g}</b> suffit (Qmax ${f0(mini.qmax)} m³/h, charge ${pct(mini.taux)}).`, `Vérifier aussi le Qmin du modèle installé par rapport au plus petit débit du client.`]);
-  else h += verdict("v-ok", `Compteur ${c.g} : BIEN DIMENSIONNÉ`, [`Charge ${pct(taux)} du Qmax (${f0(c.qmax)} m³/h). C'est le plus petit calibre qui couvre le besoin.`]);
+  if (qr > c.qmax) h += verdict("v-bad", `Compteur ${c.g} : SOUS-DIMENSIONNÉ`, [`Débit réel ${f1(qr)} m³/h > Qmax ${f1(c.qmax)} m³/h (charge ${pct(taux)}).`, mini? `Calibre minimal nécessaire : <b>${mini.g}</b> (Qmax ${f1(mini.qmax)} m³/h).` : `Besoin au-delà de G1000.`]);
+  else if (gi>0 && COMPTEURS[gi-1].qmax >= qr) h += verdict("v-warn", `Compteur ${c.g} : SURDIMENSIONNÉ`, [`Charge ${pct(taux)} du Qmax (${f1(c.qmax)} m³/h).`, `Le calibre <b>${mini.g}</b> suffit (Qmax ${f1(mini.qmax)} m³/h, charge ${pct(mini.taux)}).`, `Vérifier aussi le Qmin du modèle installé par rapport au plus petit débit du client.`]);
+  else h += verdict("v-ok", `Compteur ${c.g} : BIEN DIMENSIONNÉ`, [`Charge ${pct(taux)} du Qmax (${f1(c.qmax)} m³/h). C'est le plus petit calibre qui couvre le besoin.`]);
 
   // Régulateur
   const pAm = toBar(parseFloat($("v-pam").value), $("v-pam-u").value);
