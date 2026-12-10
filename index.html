@@ -194,6 +194,7 @@
   <div class="card">
     <h2>Historique des versions</h2>
     <ul>
+      <li><b>Ver.2.3</b> : batteries Francel corrigées d'après la brochure Emerson D352681XFR2 (06/18) : BbCH130 = 120 m³/h(n) au lieu de 130, désignation BbCH80.</li>
       <li><b>Ver.2.2</b> : retrait du Francel REGAL 3 (régulateur de poste réseau, hors périmètre : pas de client ni de compteur).</li>
       <li><b>Ver.2.1</b> : ajout du Francel REGAL 3 (tableau de débits constructeur AC 10) ; nouvelle méthode « tableau de débits » ; Cronos, PDIM et KFLEX ajoutés à la liste des documents non intégrés.</li>
       <li><b>Ver.2.0</b> : relecture complète. Direxi DN 40 : plage aval reprise du tableau des ressorts (p. 13) ; RB 4000 (brochure) : limite de 70 % appliquée ; RB 1700 : plage aval limitée aux ressorts listés (2,30 bar) ; Francel : B25 et BCH30 seuls retirés (débit non légendé), pression amont BbCH130 non contrôlée ; Briffault : débits garantis B50N / B75N / B100N ajoutés, pressions d'entrée mini par modèle ; charge exprimée partout par rapport à la capacité utile ; résumé par plus petit DN et nombre de versions ; libellé « densité relative (air = 1) » ; pressions affichées avec virgule.</li>
@@ -215,7 +216,7 @@
 
 <script id="calc">
 /* ===================== DONNEES & CALCULS (purs) ===================== */
-const VERSION = "Ver.2.2";
+const VERSION = "Ver.2.3";
 const PATM = 1.013;
 
 // Calibres G -> Qmax (m3/h). Sources : OIML R32 (G16-G1000), OIML R31 / LNE / Fiorentini (G1,6-G10)
@@ -450,19 +451,19 @@ const REGULATEURS = [
   dns:["25","50","80","100","150"].map(d=>({dn:d,sortie:+d,aval:[0.01,60]})),
   versions:[{label:"Cg à 100 %", K:{"25":480,"50":1800,"80":3400,"100":5550,"150":11200}, K1:{"25":33,"50":36,"80":37,"100":38,"150":36}}]},
 { id:"francelb25", marque:"Emerson (Fisher / Francel)", nom:"Francel batteries B25 / BCH30", type:"débit nominal", formule:"nominal",
-  source:"Flyer Emerson Francel « Batterie de détente B25 ou BCH30 », 0614EN-B-FLI (06/2014)", refs:"page unique",
+  source:"Brochure Emerson Francel « Batterie de détente B25 ou BCH30 », D352681XFR2 (06/18)", refs:"page unique (tableau des batteries)",
   charge:1, chargeTxt:"débit nominal constructeur", amont:[null,null], dpMin:null, vmax:null,
   notes:["Débits en m³/h(n) du tableau des batteries. Pression amont non indiquée pour les batteries B25 et la BbCH130 : non contrôlée.",
          "B25 et BCH30 seuls non intégrés : le flyer ne donne pas de débit légendé pour un régulateur seul.",
-         "Le tableau écrit « BbCH85 » là où le schéma indique « BbCH80 »."],
+         "Débits Emerson différents de ceux de la notice Mesura pour les mêmes désignations (Mesura : Bb 40 / 65 / 100 et BbCH 52 / 85 / 130 m³(n)/h)."],
   dns:[{dn:"—",sortie:null,aval:null}],
   versions:[
     {label:"Bb40 = 2 × B25 (21 ou 27 mbar)", pts:[{pAm:0,q:50,lib:"nominal"}], aval:[0.021,0.027]},
     {label:"Bb65 = 3 × B25 (21 ou 27 mbar)", pts:[{pAm:0,q:75,lib:"nominal"}], aval:[0.021,0.027]},
     {label:"Bb100 = 4 × B25 (21 ou 27 mbar)", pts:[{pAm:0,q:100,lib:"nominal"}], aval:[0.021,0.027]},
     {label:"BbCH50 = 2 × BCH30", pts:[{pAm:0.8,q:60,lib:"nominal (0,8 à 4 bar)"}], aval:[0.3,0.3], pmaxV:4},
-    {label:"BbCH80/85 = 3 × BCH30", pts:[{pAm:0.8,q:90,lib:"nominal (0,8 à 5 bar)"}], aval:[0.3,0.3], pmaxV:5},
-    {label:"BbCH130 = 4 × BCH30", pts:[{pAm:0,q:130,lib:"nominal (pression amont non indiquée)"}], aval:[0.3,0.3]}]},
+    {label:"BbCH80 = 3 × BCH30", pts:[{pAm:0.8,q:90,lib:"nominal (0,8 à 5 bar)"}], aval:[0.3,0.3], pmaxV:5},
+    {label:"BbCH130 = 4 × BCH30", pts:[{pAm:0,q:120,lib:"nominal (pression amont non indiquée)"}], aval:[0.3,0.3]}]},
 
 /* ---------------- BRIFFAULT ---------------- */
 { id:"briffault", marque:"Briffault", nom:"Régulateurs de branchement MP", type:"débit nominal", formule:"nominal",
